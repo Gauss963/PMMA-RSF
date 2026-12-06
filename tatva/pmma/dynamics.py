@@ -3139,6 +3139,7 @@ def run_simulation_dumped(
     store_bulk_velocity: bool = True,
     rsf_state_dtype: str | None = None,
     integration_probe_max_y: float | None = None,
+    gauge_boxes: list[list[float]] | None = None,
     checkpoint_path: Path | None = None,
     checkpoint_interval_seconds: float | None = None,
     checkpoint_deadline_monotonic: float | None = None,
@@ -4234,6 +4235,22 @@ def run_simulation_dumped(
         interface_frames_per_phase is not None
         or shear_interface_frames_per_phase is not None
     )
+    # Gauge patches: displacements of every node inside the boxes [x0, x1, y0, y1] are
+    # stored with each high-rate interface frame, so off-fault stress and the
+    # strain-derived slip can be rebuilt at strain-gauge positions afterwards.
+    gauge_nodes = None
+    if gauge_boxes:
+        if not separate_interface_output:
+            raise ValueError("gauge_boxes need high-rate interface output.")
+        all_coords = np.vstack((np.asarray(moving.mesh.coords), np.asarray(stationary.mesh.coords)))
+        inside = np.zeros(len(all_coords), bool)
+        for x0, x1, y0, y1 in gauge_boxes:
+            inside |= ((all_coords[:, 0] >= x0) & (all_coords[:, 0] <= x1)
+                       & (all_coords[:, 1] >= y0) & (all_coords[:, 1] <= y1))
+        gauge_nodes = np.flatnonzero(inside)
+        if gauge_nodes.size == 0:
+            raise ValueError("gauge_boxes contain no nodes.")
+        gauge_dofs = (dimension * gauge_nodes[:, None] + np.arange(dimension)).ravel()
     interface_frames_per_phase = (
         frames_per_phase
         if interface_frames_per_phase is None
@@ -4445,6 +4462,11 @@ def run_simulation_dumped(
             group[name][frame_idx] = np.asarray(
                 value[interface_plot_mask], dtype=np.float32
             )
+        if gauge_nodes is not None:
+            for name, value in (("gauge_displacement", _u_flat), ("gauge_velocity", _v_half)):
+                group[name][frame_idx] = np.asarray(
+                    value[gauge_dofs], dtype=np.float32
+                ).reshape(-1, dimension)
 
     kinetic0 = 0.5 * jnp.sum(mass_flat * v_half0**2)
     initial_row = np.asarray(
@@ -4973,6 +4995,18 @@ def run_simulation_dumped(
                         compression=compression,
                         chunks=(1, int(interface_plot_master_nodes.shape[0])),
                     )
+                if gauge_nodes is not None:
+                    high["gauge_nodes"] = gauge_nodes
+                    high["gauge_boxes"] = np.asarray(gauge_boxes, dtype=float)
+                    high.attrs["gauge_node_count_moving"] = int(np.sum(gauge_nodes < n_moving))
+                    for name in ("gauge_displacement", "gauge_velocity"):
+                        high.create_dataset(
+                            name,
+                            shape=(total_interface_frames, gauge_nodes.size, dimension),
+                            dtype="f4",
+                            compression=compression,
+                            chunks=(1, gauge_nodes.size, dimension),
+                        )
 
             h5.attrs["mpi_ranks"] = mpi_context.size
             h5.attrs["element_type"] = config.element_type
