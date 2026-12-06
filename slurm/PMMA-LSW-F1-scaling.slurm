@@ -26,6 +26,12 @@ export PYTHONPATH="$ROOT" JAX_PLATFORMS=cpu PYTHONUNBUFFERED=1
 export TF_NUM_INTEROP_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
 export XLA_PYTHON_CLIENT_PREALLOCATE=false
 mkdir -p "$OUT"
+# NORMAL_HOLD (s) shortens the post-static normal hold so the timed window is the shear
+# phase with its full high-rate output.
+if [[ -n "${NORMAL_HOLD:-}" ]]; then
+  sed "s/^normal_phase_time = .*/normal_phase_time = $NORMAL_HOLD/" "$CASE" > "$OUT/case.toml"
+  CASE=$OUT/case.toml
+fi
 for layout in $LAYOUTS; do
   ranks=${layout%x*} threads=${layout#*x}
   export OMP_NUM_THREADS=$threads TF_NUM_INTRAOP_THREADS=$threads
