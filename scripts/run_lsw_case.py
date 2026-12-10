@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run or benchmark one legacy-compatible PMMA LSW case, serial or MPI."""
 
-from dataclasses import asdict, replace
+from dataclasses import asdict, fields, replace
 import argparse
 import hashlib
 import json
@@ -75,7 +75,11 @@ def main():
         run = args.run_dir.resolve() if args.run_dir else allocate_run_directory(ROOT / "runs")
         if args.resume:
             recorded = json.loads((run / "input/resolved.json").read_text())
-            if recorded["solver"] != asdict(cfg) or recorded["output"] != output:
+            # Fields added to RunConfig after the run started take their defaults.
+            defaults = {f.name: f.default for f in fields(type(cfg))}
+            recorded_solver = {**{k: defaults[k] for k in asdict(cfg) if k not in recorded["solver"]},
+                               **recorded["solver"]}
+            if recorded_solver != asdict(cfg) or recorded["output"] != output:
                 raise ValueError("Resume input does not match the saved simulation.")
             if recorded["input_sha256"] != hashlib.sha256(source.read_bytes()).hexdigest():
                 raise ValueError("Resume source configuration changed.")

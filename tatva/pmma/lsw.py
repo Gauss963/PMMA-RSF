@@ -40,7 +40,7 @@ def mesh_estimate(case, cfg, output, model):
     node_values = 2 * (1 + output.get("store_bulk_velocity", True))
     element_values = 4 * (1 + output.get("store_bulk_strain", True))
     return {
-        "nodes": nodes, "dofs": nodes * 2, "elements": elements,
+        "nodes": nodes, "dofs": nodes * cfg.dimension, "elements": elements,
         "element_type": cfg.element_type, "dt_s": float(model["dt"]),
         "normal_steps": model["pressure_steps"], "shear_steps": model["shear_steps"],
         "frames": frames,

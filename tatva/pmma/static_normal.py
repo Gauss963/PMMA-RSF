@@ -29,24 +29,25 @@ from tatva import Mesh, sparse
 from tatva_coloring import distance2_color_and_seeds
 
 
-def _block_stiffness(block, material) -> sps.csr_matrix:
-    """Plane-strain stiffness of one block, assembled from the solver's energy density."""
+def _block_stiffness(block, material, dimension: int = 2) -> sps.csr_matrix:
+    """Stiffness of one block (plane strain in 2-D), assembled from the solver's energy
+    density."""
     mu, lmbda = float(material.mu), float(material.lmbda)
     operator = block.operator
 
     def energy(u_flat):
-        grad_u = operator.grad(u_flat.reshape(-1, 2))
+        grad_u = operator.grad(u_flat.reshape(-1, dimension))
         eps = 0.5 * (grad_u + jnp.swapaxes(grad_u, -1, -2))
         density = mu * jnp.einsum("...ij,...ij->...", eps, eps) + 0.5 * lmbda * jnp.trace(
             eps, axis1=-2, axis2=-1
         ) ** 2
         return operator.integrate(density)
 
-    n_dofs = 2 * block.n_nodes
+    n_dofs = dimension * block.n_nodes
     with jax.enable_x64(True):
         mesh = Mesh(coords=jnp.asarray(block.mesh.coords, dtype=jnp.float64),
                     elements=jnp.asarray(block.mesh.elements, dtype=jnp.int32))
-        pattern = sparse.pattern_from_mesh(mesh, n_dofs_per_node=2)
+        pattern = sparse.pattern_from_mesh(mesh, n_dofs_per_node=dimension)
         colors, _ = distance2_color_and_seeds(row_ptr=pattern.indptr, col_idx=pattern.indices,
                                               n_dofs=n_dofs)
         colored = sparse.ColoredMatrix.from_csr(pattern, colors=colors)
@@ -84,8 +85,12 @@ def solve_static_normal_phase(model: dict[str, Any], config, *, max_iterations: 
     ``plastic_slip`` gives stuck pairs a stress-free tangential offset (restart from a
     previous event on a healed fault); sliding pairs replace it by the Coulomb value.
     """
+    if int(config.dimension) == 3 and config.element_type == "hex8":
+        return _solve_static_normal_phase_3d(
+            model, config, max_iterations=max_iterations,
+            actuator_displacement=actuator_displacement, plastic_slip=plastic_slip)
     if int(config.dimension) != 2:
-        raise NotImplementedError("The static normal phase is implemented for 2-D models.")
+        raise NotImplementedError("The static normal phase is implemented for 2-D and hex8 models.")
     if model["normal_loading_mode"] != "stress":
         raise NotImplementedError("The static normal phase requires normal_loading_mode='stress'.")
     if model["shear_loading_mode"] == "spring-displacement" and not model["shear_spring_rigid_face"]:
@@ -210,6 +215,149 @@ def solve_static_normal_phase(model: dict[str, Any], config, *, max_iterations: 
         "u": u,
         "plastic_slip": plastic,
         "cumulative_slip": np.abs(plastic),
+        "sigma_n": sigma,
+        "tau": tau,
+        "tau_over_sigma": ratio,
+        "sliding_nodes": int(sliding.sum()),
+        "open_nodes": int((~in_contact).sum()),
+        "iterations": len(history),
+        "relative_residual": float(np.linalg.norm(free_residual) / max(np.linalg.norm(transform.T @ force), 1e-30)),
+        "loading_face_displacement": float(np.mean(u[face])),
+    }
+
+
+def _solve_static_normal_phase_3d(model: dict[str, Any], config, *, max_iterations: int,
+                                  actuator_displacement: float,
+                                  plastic_slip: np.ndarray | None) -> dict[str, Any]:
+    """Hexahedral 3-D counterpart of solve_static_normal_phase: the same equations
+    with a tangential slip vector (y, z). Sliding pairs carry mu_s sigma_n along the
+    direction of their trial traction; the active set iterates until the open,
+    sliding and direction sets stop changing (directions to 1e-10)."""
+    if model["normal_loading_mode"] != "stress":
+        raise NotImplementedError("The static normal phase requires normal_loading_mode='stress'.")
+    if model["shear_loading_mode"] == "spring-displacement" and not model["shear_spring_rigid_face"]:
+        if not config.lock_shear_edge_during_normal:
+            raise NotImplementedError(
+                "A static normal phase with a spring needs shear_spring_rigid_face=true "
+                "(or a locked shear edge)."
+            )
+    d = 3
+    moving, stationary = model["moving"], model["stationary"]
+    offset = d * moving.n_nodes
+    total = offset + d * stationary.n_nodes
+    stiffness = sps.block_diag(
+        [_block_stiffness(moving, model["moving_material"], d),
+         _block_stiffness(stationary, model["stationary_material"], d)],
+        format="csr",
+    )
+    master = np.asarray(model["master_nodes"], dtype=np.int64)
+    slave = np.asarray(model["slave_nodes"], dtype=np.int64)
+    n = master.size
+    weights = np.asarray(model["interface_weights"], dtype=np.float64)
+    kn = float(model["penalty_n"])
+    kt = np.broadcast_to(np.asarray(model["penalty_t"], dtype=np.float64), (n,))
+    healing = float(model.get("healing_fraction", 1.0))
+    mu_k = np.asarray(model["mu_k_profile"], dtype=np.float64)
+    mu_s = mu_k + healing * (np.asarray(model["mu_s_profile"], dtype=np.float64) - mu_k)
+    mx, sx = d * master, offset + d * slave
+    mt = [d * master + 1, d * master + 2]            # tangential y, z
+    st = [offset + d * slave + 1, offset + d * slave + 2]
+    force = np.asarray(model["force_normal"], dtype=np.float64)
+    gap = np.asarray(model["interface_initial_gap"], dtype=np.float64)
+    stuck_offset = (np.zeros((n, 2)) if plastic_slip is None
+                    else np.asarray(plastic_slip, dtype=np.float64).reshape(n, 2))
+
+    fixed = set(np.asarray(model["fixed_dofs"], dtype=np.int64).tolist())
+    face = np.asarray(model["moving_shear_loading_dofs"], dtype=np.int64)
+    rigid_face = (model["shear_loading_mode"] == "spring-displacement"
+                  and model["shear_spring_rigid_face"] and not config.lock_shear_edge_during_normal)
+    if config.lock_shear_edge_during_normal:
+        fixed.update(np.asarray(model["moving_shear_edge_dofs"], dtype=np.int64).tolist())
+    free = np.setdiff1d(np.arange(total), np.fromiter(fixed, dtype=np.int64))
+    column = np.full(total, -1, dtype=np.int64)
+    column[free] = np.arange(free.size)
+    if rigid_face:
+        column[face] = column[face[0]]
+        used = np.unique(column[column >= 0])
+        remap = np.full(column.max() + 1, -1, dtype=np.int64)
+        remap[used] = np.arange(used.size)
+        column[column >= 0] = remap[column[column >= 0]]
+    n_reduced = int(column.max()) + 1
+    rows = np.flatnonzero(column >= 0)
+    transform = sps.csr_matrix((np.ones(rows.size), (rows, column[rows])), shape=(total, n_reduced))
+    reduced_elastic = (transform.T @ stiffness @ transform).tocsr()
+    spring = 0.0
+    if rigid_face:
+        spring = float(model["shear_loading_stiffness"]) * float(np.sum(model["force_shear_unit"]))
+    in_contact = gap <= 0.0
+    sliding = np.zeros(n, dtype=bool)
+    direction = np.zeros((n, 2))
+    history = []
+    for iteration in range(1, max_iterations + 1):
+        r, c, v = [], [], []
+        def add(rows_, cols_, vals):
+            r.append(rows_); c.append(cols_); v.append(vals)
+        normal = weights * kn * in_contact
+        for a, b, sgn in ((mx, mx, 1), (mx, sx, -1), (sx, mx, -1), (sx, sx, 1)):
+            add(a, b, sgn * normal)
+        stick = in_contact & ~sliding
+        tangential = weights * kt * stick
+        slide = [weights * mu_s * kn * direction[:, j] * (in_contact & sliding) for j in range(2)]
+        for j in range(2):
+            for a, b, sgn in ((mt[j], mt[j], 1), (mt[j], st[j], -1), (st[j], mt[j], -1), (st[j], st[j], 1)):
+                add(a, b, sgn * tangential)
+            for a, b, sgn in ((mt[j], mx, 1), (mt[j], sx, -1), (st[j], mx, -1), (st[j], sx, 1)):
+                add(a, b, sgn * slide[j])
+        contact = sps.csr_matrix((np.concatenate(v), (np.concatenate(r), np.concatenate(c))),
+                                 shape=(total, total))
+        matrix = (reduced_elastic + transform.T @ contact @ transform).tocsc()
+        if rigid_face:
+            platen = int(column[face[0]])
+            matrix = matrix + sps.csc_matrix(([spring], ([platen], [platen])), shape=matrix.shape)
+        rhs = force.copy()
+        if rigid_face and actuator_displacement:
+            rhs[face] += spring * actuator_displacement / face.size
+        np.add.at(rhs, mx, normal * gap)
+        np.add.at(rhs, sx, -normal * gap)
+        for j in range(2):
+            np.add.at(rhs, mt[j], slide[j] * gap)
+            np.add.at(rhs, st[j], -slide[j] * gap)
+            np.add.at(rhs, mt[j], tangential * stuck_offset[:, j])
+            np.add.at(rhs, st[j], -tangential * stuck_offset[:, j])
+        q = _linear_solve(matrix, transform.T @ rhs)
+        u = transform @ q
+        overlap = u[mx] - u[sx] - gap
+        tangent = np.stack([u[mt[j]] - u[st[j]] for j in range(2)], axis=1)
+        sigma = kn * overlap
+        trial = kt[:, None] * (tangent - stuck_offset)
+        trial_norm = np.linalg.norm(trial, axis=1)
+        new_contact = overlap > 0.0
+        new_sliding = new_contact & (trial_norm > mu_s * sigma)
+        new_direction = np.where(new_sliding[:, None],
+                                 trial / np.where(trial_norm > 0.0, trial_norm, 1.0)[:, None], 0.0)
+        history.append({"iteration": iteration, "open": int((~new_contact).sum()),
+                        "sliding": int(new_sliding.sum())})
+        if (np.array_equal(new_contact, in_contact) and np.array_equal(new_sliding, sliding)
+                and np.allclose(new_direction, direction, rtol=0.0, atol=1e-10)):
+            break
+        in_contact, sliding, direction = new_contact, new_sliding, new_direction
+    else:
+        raise RuntimeError(f"Static normal phase did not converge in {max_iterations} iterations: {history[-3:]}")
+
+    sigma = np.where(in_contact, sigma, 0.0)
+    tau = np.where(sliding[:, None], direction * (mu_s * sigma)[:, None],
+                   kt[:, None] * (tangent - stuck_offset)) * in_contact[:, None]
+    plastic = np.where(sliding[:, None], tangent - tau / kt[:, None], stuck_offset)
+    residual = stiffness @ u + contact @ u - rhs
+    if rigid_face:
+        residual[face] += spring * u[face[0]] / face.size
+    free_residual = transform.T @ residual
+    tau_norm = np.linalg.norm(tau, axis=1)
+    ratio = np.where(sigma > 0.0, tau_norm / np.where(sigma > 0.0, sigma, 1.0), 0.0)
+    return {
+        "u": u,
+        "plastic_slip": plastic,
+        "cumulative_slip": np.linalg.norm(plastic, axis=1),
         "sigma_n": sigma,
         "tau": tau,
         "tau_over_sigma": ratio,

@@ -15,7 +15,7 @@ import jax.numpy as jnp
 import numpy as np
 
 from tatva import Mesh, Operator
-from tatva.element import Line2, Quad4, Tetrahedron4, Tri3
+from tatva.element import Hexahedron8, Line2, Quad4, Tetrahedron4, Tri3
 from tatva.friction import (
     project_regularized_rate_state_velocity,
     regularized_rate_state_initial_state,
@@ -195,6 +195,14 @@ class RunConfig:
     leading_edge_creep_relaxation_time: float = 0.0
     dimension: int = 2
     thickness: float = 0.0
+    # 3-D hexahedral model (element_type = "hex8", dimension = 3): z-layer size [mm]
+    # (default mesh_size; always an even number of layers, so a node row lies on the
+    # mid-plane), and the condition on the two faces z = 0 and z = thickness:
+    # "free" (traction free; z is held only on the mid-plane line of the two outer
+    # x faces, which removes the rigid z translation) or "plane-strain" (u_z = 0
+    # everywhere, which must reproduce the 2-D quad4 model).
+    thickness_mesh_size: float | None = None
+    thickness_boundary: str = "free"
     normal_stress_override: float | None = None
     shear_tau_k_override: float | None = None
     shear_tau_s_override: float | None = None
@@ -547,6 +555,128 @@ def create_structured_tet_block(
     )
 
 
+def _thickness_coordinates(thickness: float, size: float) -> np.ndarray:
+    """Uniform z layers over [0, thickness], an even number so that a node row lies
+    on the mid-plane z = thickness / 2."""
+    if thickness <= 0.0:
+        raise ValueError(f"3D thickness must be positive, got {thickness}")
+    if size <= 0.0:
+        raise ValueError(f"thickness mesh size must be positive, got {size}")
+    n_layers = max(2, int(math.ceil(thickness / size - 1e-9)))
+    n_layers += n_layers % 2
+    return np.linspace(0.0, thickness, n_layers + 1)
+
+
+def create_structured_hex_block(
+    spec: LegacyBlockSpec,
+    mesh_size: float,
+    thickness: float,
+    dtype: jnp.dtype,
+    *,
+    thickness_mesh_size: float | None = None,
+    **quad_kwargs: Any,
+) -> tuple[Mesh, dict[str, jax.Array], dict[str, jax.Array], jax.Array, jax.Array]:
+    """Hexahedral block: the 2-D quad4 block (chamfers, fillets and refinement
+    included) extruded through the thickness, z in [0, thickness].
+
+    Node ``k * n2 + i`` is 2-D node ``i`` on layer ``k``; element nodes follow the
+    Hexahedron8 order (the quad on layer k, then the same quad on layer k + 1). Side
+    faces keep the 2-D names (back, front, right, left) as 4-node quads; the faces
+    z = 0 and z = thickness are "bottom" and "top". Side-face node lists keep the
+    2-D order on every layer. The plot elements are the quads of the mid-plane,
+    with the hexahedra just above it as parents.
+    """
+    mesh2d, nodes2d, segments2d = create_structured_quad_block(spec, mesh_size, dtype, **quad_kwargs)
+    z_vals = _thickness_coordinates(
+        thickness, mesh_size if thickness_mesh_size is None else float(thickness_mesh_size))
+    n_layers = len(z_vals) - 1
+    xy = np.asarray(mesh2d.coords, dtype=np.float64)
+    quads = np.asarray(mesh2d.elements, dtype=np.int64)
+    n2 = xy.shape[0]
+    coords = np.empty((n2 * (n_layers + 1), 3), dtype=np.float64)
+    for k, z in enumerate(z_vals):
+        coords[k * n2:(k + 1) * n2, :2] = xy
+        coords[k * n2:(k + 1) * n2, 2] = z
+    elements = np.concatenate(
+        [np.concatenate([quads + k * n2, quads + (k + 1) * n2], axis=1) for k in range(n_layers)])
+    boundary_segments: dict[str, jax.Array] = {}
+    boundary_nodes: dict[str, jax.Array] = {}
+    for name, segments in segments2d.items():
+        seg = np.asarray(segments, dtype=np.int64)
+        faces = [np.stack([seg[:, 0] + k * n2, seg[:, 1] + k * n2,
+                           seg[:, 1] + (k + 1) * n2, seg[:, 0] + (k + 1) * n2], axis=1)
+                 for k in range(n_layers)]
+        boundary_segments[name] = jnp.asarray(np.concatenate(faces), dtype=jnp.int32)
+        base = np.asarray(nodes2d[name], dtype=np.int64)
+        boundary_nodes[name] = jnp.asarray(
+            np.concatenate([base + k * n2 for k in range(n_layers + 1)]), dtype=jnp.int32)
+    for name, layer in ((f"{spec.name}-bottom", 0), (f"{spec.name}-top", n_layers)):
+        boundary_segments[name] = jnp.asarray(quads + layer * n2, dtype=jnp.int32)
+        boundary_nodes[name] = jnp.arange(layer * n2, (layer + 1) * n2, dtype=jnp.int32)
+    mid = n_layers // 2
+    plot_elements = jnp.asarray(quads + mid * n2, dtype=jnp.int32)
+    plot_parent_elements = jnp.arange(mid * quads.shape[0], (mid + 1) * quads.shape[0],
+                                      dtype=jnp.int32)
+    return (
+        Mesh(coords=jnp.asarray(coords, dtype=dtype),
+             elements=jnp.asarray(elements, dtype=jnp.int32)),
+        boundary_nodes,
+        boundary_segments,
+        plot_elements,
+        plot_parent_elements,
+    )
+
+
+def _quad_face_weights(mesh: Mesh, faces: jax.Array, dtype: jnp.dtype) -> jax.Array:
+    """Nodal weights int N_i dA of bilinear quadrilateral faces in 3-D (2 x 2 Gauss)."""
+    pts = np.asarray(mesh.coords, dtype=np.float64)[np.asarray(faces)]      # (f, 4, 3)
+    g = 1.0 / math.sqrt(3.0)
+    nodal = np.zeros((pts.shape[0], 4))
+    for xi in (-g, g):
+        for eta in (-g, g):
+            n = 0.25 * np.array([(1 - xi) * (1 - eta), (1 + xi) * (1 - eta),
+                                 (1 + xi) * (1 + eta), (1 - xi) * (1 + eta)])
+            dxi = 0.25 * np.array([-(1 - eta), (1 - eta), (1 + eta), -(1 + eta)])
+            deta = 0.25 * np.array([-(1 - xi), -(1 + xi), (1 + xi), (1 - xi)])
+            t1 = np.einsum("i,fij->fj", dxi, pts)
+            t2 = np.einsum("i,fij->fj", deta, pts)
+            area = np.linalg.norm(np.cross(t1, t2), axis=1)
+            nodal += area[:, None] * n[None, :]
+    weights = np.zeros(mesh.coords.shape[0])
+    np.add.at(weights, np.asarray(faces).reshape(-1), nodal.reshape(-1))
+    return jnp.asarray(weights, dtype=dtype)
+
+
+def make_hex_dirichlet_dofs(
+    moving: BlockModel, stationary: BlockModel, moving_offset: int, thickness_boundary: str
+) -> jax.Array:
+    """Supports of the hexahedral model: the 2-D supports (u_x on the stationary far
+    face, u_y on its leading end) on every layer, plus u_z as chosen by
+    ``thickness_boundary`` (see RunConfig)."""
+    front_nodes = stationary.boundary_nodes["stationary-block-front"]
+    top_nodes = stationary.boundary_nodes["stationary-block-left"]
+    dofs = [
+        make_global_dof_indices(front_nodes, moving_offset, 0, 3),
+        make_global_dof_indices(top_nodes, moving_offset, 1, 3),
+    ]
+    if thickness_boundary == "plane-strain":
+        dofs.append(make_global_dof_indices(jnp.arange(moving.n_nodes), 0, 2, 3))
+        dofs.append(make_global_dof_indices(jnp.arange(stationary.n_nodes), moving_offset, 2, 3))
+    elif thickness_boundary == "free":
+        for block, face, offset in ((stationary, "stationary-block-front", moving_offset),
+                                    (moving, "moving-block-back", 0)):
+            nodes = np.asarray(block.boundary_nodes[face])
+            z = np.asarray(block.mesh.coords, dtype=np.float64)[nodes, 2]
+            z_mid = 0.5 * (z.min() + z.max())
+            line = nodes[np.isclose(z, z_mid, atol=1e-9 * max(1.0, z.max()))]
+            if line.size == 0:
+                raise ValueError("No mid-plane node row on the outer face.")
+            dofs.append(make_global_dof_indices(jnp.asarray(line), offset, 2, 3))
+    else:
+        raise ValueError(f"thickness_boundary must be 'free' or 'plane-strain', got {thickness_boundary!r}")
+    return jnp.unique(jnp.concatenate(dofs).astype(jnp.int32))
+
+
 def make_boundary_operator(mesh: Mesh, segments: jax.Array) -> Operator:
     n_nodes = int(segments.shape[1])
     if n_nodes == 2:
@@ -557,6 +687,8 @@ def make_boundary_operator(mesh: Mesh, segments: jax.Array) -> Operator:
 
 
 def boundary_weights(mesh: Mesh, segments: jax.Array, dtype: jnp.dtype) -> jax.Array:
+    if mesh.coords.shape[1] == 3 and segments.shape[1] == 4:
+        return _quad_face_weights(mesh, segments, dtype)
     if mesh.coords.shape[1] == 3 and segments.shape[1] == 3:
         tri_pts = mesh.coords[segments]
         area = 0.5 * jnp.linalg.norm(
@@ -587,8 +719,27 @@ def build_block_model(
     leading_fillet_radius: float = 0.0,
     loading_fillet_radius: float = 0.0,
     refinement: dict | None = None,
+    thickness_mesh_size: float | None = None,
 ) -> BlockModel:
-    if dimension == 2:
+    if dimension == 3 and element_type == "hex8":
+        mesh, boundary_nodes, boundary_segments, plot_elements, plot_parent_elements = (
+            create_structured_hex_block(
+                spec, mesh_size, thickness, dtype,
+                thickness_mesh_size=thickness_mesh_size,
+                leading_chamfer_along_fault=leading_chamfer_along_fault,
+                leading_chamfer_perpendicular=leading_chamfer_perpendicular,
+                leading_fillet_radius=leading_fillet_radius,
+                loading_fillet_radius=loading_fillet_radius,
+                refinement=refinement,
+            )
+        )
+        batch_size = (
+            None
+            if operator_batch_size is None
+            else min(operator_batch_size, int(mesh.elements.shape[0]))
+        )
+        operator = Operator(mesh, Hexahedron8(), batch_size=batch_size)
+    elif dimension == 2:
         if element_type not in {"tri3", "quad4"}:
             raise ValueError(f"Unsupported 2-D element type: {element_type}")
         if element_type == "tri3" and (leading_chamfer_along_fault or leading_chamfer_perpendicular
@@ -1164,6 +1315,12 @@ def build_case_model(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
     dimension = int(config.dimension)
     if dimension not in (2, 3):
         raise ValueError(f"Unsupported dimension {dimension}")
+    use_hex = config.element_type == "hex8"
+    if use_hex:
+        if dimension != 3:
+            raise ValueError("element_type='hex8' needs dimension=3.")
+        if str(config.friction_law).strip().lower().replace("_", "-") != "slip-weakening":
+            raise ValueError("The hexahedral 3-D model supports slip-weakening friction only.")
     if config.operator_batch_size is not None and config.operator_batch_size <= 0:
         raise ValueError("operator_batch_size must be positive when specified.")
     if config.contact_safety_factor <= 0.0:
@@ -1212,6 +1369,7 @@ def build_case_model(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
         leading_fillet_radius=float(config.moving_leading_fault_fillet_radius),
         loading_fillet_radius=float(config.moving_loading_fault_fillet_radius),
         refinement=refinement,
+        thickness_mesh_size=config.thickness_mesh_size,
     )
     if extension > 0.0 and config.moving_loading_fault_fillet_radius > 0.0:
         raise ValueError("A loading-end fillet cannot be combined with a moving-block extension.")
@@ -1224,6 +1382,7 @@ def build_case_model(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
         element_type=config.element_type,
         operator_batch_size=config.operator_batch_size,
         refinement=refinement,
+        thickness_mesh_size=config.thickness_mesh_size,
     )
 
     moving_material = case.materials["moving-block"]
@@ -1253,7 +1412,11 @@ def build_case_model(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
     moving_offset = dimension * moving_n
     total_dofs = dimension * (moving_n + stationary_n)
 
-    fixed_dofs = make_dirichlet_dofs(stationary, moving_offset, dimension=dimension)
+    fixed_dofs = (
+        make_hex_dirichlet_dofs(moving, stationary, moving_offset, str(config.thickness_boundary))
+        if use_hex
+        else make_dirichlet_dofs(stationary, moving_offset, dimension=dimension)
+    )
     moving_normal_edge_nodes = moving.boundary_nodes["moving-block-back"]
     normal_weights = moving.boundary_weights["moving-block-back"]
     if extension > 0.0:
@@ -1309,17 +1472,22 @@ def build_case_model(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
     if shear_loading_face_gap < 0.0:
         raise ValueError("shear_loading_face_gap must be non-negative.")
     if shear_loading_face_gap > 0.0:
-        if dimension != 2:
-            raise ValueError("shear_loading_face_gap is implemented for 2-D models.")
+        if dimension != 2 and not use_hex:
+            raise ValueError("shear_loading_face_gap is implemented for 2-D and hex8 models.")
         fault_x = float(case.moving.origin[0] + case.moving.dimensions[0])
         face_x = np.asarray(moving.mesh.coords, dtype=np.float64)[:, 0]
         loaded = face_x[shear_face_nodes] <= fault_x - shear_loading_face_gap + 1.0e-9
         if loaded.sum() < 2:
             raise ValueError("shear_loading_face_gap leaves fewer than two loaded nodes.")
         loaded_set = set(shear_face_nodes[loaded].tolist())
-        shear_face_segments = shear_face_segments[
-            [a in loaded_set and b in loaded_set for a, b in shear_face_segments]
-        ]
+        if use_hex:
+            shear_face_segments = shear_face_segments[
+                [all(n in loaded_set for n in face) for face in shear_face_segments.tolist()]
+            ]
+        else:
+            shear_face_segments = shear_face_segments[
+                [a in loaded_set and b in loaded_set for a, b in shear_face_segments]
+            ]
         shear_face_nodes = shear_face_nodes[loaded]
     shear_loading_face_weights = (
         moving.boundary_weights["moving-block-right"]
@@ -2341,6 +2509,8 @@ def build_case_model(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
 
 
 def run_simulation(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
+    if config.element_type == "hex8":
+        raise NotImplementedError("The hexahedral 3-D model runs through run_simulation_dumped.")
     model = build_case_model(case, config)
 
     dtype = model["dtype"]
@@ -3428,6 +3598,15 @@ def run_simulation_dumped(
     moving_iface_y = dimension * master_nodes + 1
     stationary_iface_x = moving_offset + dimension * slave_nodes
     stationary_iface_y = moving_offset + dimension * slave_nodes + 1
+    # Hexahedral 3-D model: the tangential slip is a vector (y, z), plastic_slip has
+    # shape (pairs, 2), and the outputs keep its along-fault (y) component.
+    vector_friction = config.element_type == "hex8"
+    moving_iface_z = dimension * master_nodes + 2
+    stationary_iface_z = moving_offset + dimension * slave_nodes + 2
+
+    def along_fault(plastic: jax.Array) -> jax.Array:
+        return plastic[..., 0] if vector_friction else plastic
+
     inverse_mass_moving_y = 1.0 / mass_flat[moving_iface_y]
     inverse_mass_stationary_y = 1.0 / mass_flat[stationary_iface_y]
     inverse_mass_sum_y = inverse_mass_moving_y + inverse_mass_stationary_y
@@ -3493,6 +3672,9 @@ def run_simulation_dumped(
         tangential_friction_active: bool,
         stick_tangential_contact: bool,
     ) -> tuple[jax.Array, jax.Array, jax.Array, dict[str, jax.Array]]:
+        if vector_friction:
+            return contact_response_vector(
+                u_flat, v_flat, plastic_slip, cum_slip, rsf_state, tangential_friction_active)
         u_moving, u_stationary = split_u(u_flat)
         v_moving, v_stationary = split_u(v_flat)
         rel_normal = (
@@ -3648,6 +3830,89 @@ def run_simulation_dumped(
         }
         return forces, new_plastic, new_cum, diagnostics
 
+    def contact_response_vector(
+        u_flat: jax.Array,
+        v_flat: jax.Array,
+        plastic_slip: jax.Array,
+        cum_slip: jax.Array,
+        rsf_state: jax.Array,
+        tangential_friction_active: bool,
+    ) -> tuple[jax.Array, jax.Array, jax.Array, dict[str, jax.Array]]:
+        """Slip-weakening contact with a tangential slip vector (y, z): the same
+        penalty springs and return mapping as the 2-D model, with the yield check on
+        the magnitude of the trial traction and a radial return onto mu sigma_n."""
+        u_moving, u_stationary = split_u(u_flat)
+        v_moving, v_stationary = split_u(v_flat)
+        rel_normal = (
+            u_moving[master_nodes, 0] - u_stationary[slave_nodes, 0] - interface_initial_gap
+        )
+        penetration = jnp.maximum(rel_normal, 0.0)
+        in_contact = penetration > 0.0
+        rel_tangent = u_moving[master_nodes, 1:] - u_stationary[slave_nodes, 1:]   # (n, 2)
+        k_t = jnp.broadcast_to(penalty_t, master_nodes.shape)[:, None]
+        trial_tau = k_t * (rel_tangent - plastic_slip)
+        normal_traction = penalty_n * penetration
+        mu_eff = jnp.maximum(
+            mu_k_profile,
+            mu_s_profile
+            - (mu_s_profile - mu_k_profile)
+            * jnp.minimum(cum_slip / critical_slip_profile, 1.0),
+        )
+        relative_velocity = v_moving[master_nodes, 1:] - v_stationary[slave_nodes, 1:]
+        friction_velocity = jnp.sqrt(jnp.sum(relative_velocity**2, axis=1))
+        friction_strength = jnp.where(in_contact, mu_eff * normal_traction, 0.0)
+        # Benchmark prestress along y (zero by default) enters the yield check, as in 2-D.
+        yield_trial = trial_tau.at[:, 0].add(
+            jnp.where(tangential_friction_active, background_shear_traction, 0.0))
+        yield_norm = jnp.sqrt(jnp.sum(yield_trial**2, axis=1))
+        sliding = in_contact & (yield_norm > friction_strength)
+        excess = jnp.maximum(yield_norm - friction_strength, 0.0)
+        safe_norm = jnp.where(yield_norm > 0.0, yield_norm, 1.0)
+        plastic_correction = (excess / safe_norm)[:, None] * yield_trial / k_t
+        viscous_fraction = dt / (dt + creep_relaxation_time)
+        correction_fraction = 1.0 - creep_weight_profile * (1.0 - viscous_fraction)
+        plastic_increment = jnp.where(
+            sliding[:, None], correction_fraction[:, None] * plastic_correction, 0.0)
+        new_plastic = plastic_slip + plastic_increment
+        tau = jnp.where(in_contact[:, None], trial_tau - k_t * plastic_increment, 0.0)
+        increment_norm = jnp.sqrt(jnp.sum(plastic_increment**2, axis=1))
+        new_cum = cum_slip + increment_norm
+        new_slip_rate = increment_norm / dt
+        tau = jnp.where(tangential_friction_active, tau, 0.0)
+        new_plastic = jnp.where(tangential_friction_active, new_plastic, rel_tangent)
+        new_cum = jnp.where(tangential_friction_active, new_cum, cum_slip)
+        new_slip_rate = jnp.where(tangential_friction_active, new_slip_rate, 0.0)
+
+        forces = jnp.zeros(total_dofs, dtype=dtype)
+        forces = forces.at[moving_iface_x].add(interface_weights * normal_traction)
+        forces = forces.at[stationary_iface_x].add(-interface_weights * normal_traction)
+        forces = forces.at[moving_iface_y].add(interface_weights * tau[:, 0])
+        forces = forces.at[stationary_iface_y].add(-interface_weights * tau[:, 0])
+        forces = forces.at[moving_iface_z].add(interface_weights * tau[:, 1])
+        forces = forces.at[stationary_iface_z].add(-interface_weights * tau[:, 1])
+
+        elastic_gap = jnp.where(in_contact[:, None], rel_tangent - new_plastic, 0.0)
+        interface_energy = jnp.sum(
+            interface_weights
+            * (0.5 * penalty_n * penetration**2
+               + 0.5 * k_t[:, 0] * jnp.sum(elastic_gap**2, axis=1))
+        )
+        diagnostics = {
+            "avg_tau": jnp.sum(interface_weights * tau[:, 0]) / total_interface_length,
+            "avg_sigma_n": jnp.sum(interface_weights * normal_traction)
+            / total_interface_length,
+            "max_penetration": jnp.max(penetration),
+            "max_slip": jnp.max(new_cum),
+            "mu_eff_mean": jnp.sum(interface_weights * mu_eff) / total_interface_length,
+            "interface_energy": interface_energy,
+            "friction_strength": friction_strength,
+            "friction_coefficient": mu_eff,
+            "friction_velocity": friction_velocity,
+            "rsf_state": rsf_state,
+            "slip_rate": new_slip_rate,
+        }
+        return forces, new_plastic, new_cum, diagnostics
+
     def acceleration(
         u_flat: jax.Array,
         v_flat: jax.Array,
@@ -3748,7 +4013,8 @@ def run_simulation_dumped(
 
     u0 = jnp.zeros(total_dofs, dtype=dtype)
     v0 = jnp.zeros(total_dofs, dtype=dtype)
-    plastic0 = jnp.zeros(master_nodes.shape[0], dtype=dtype)
+    plastic0 = jnp.zeros(
+        (master_nodes.shape[0], 2) if vector_friction else master_nodes.shape[0], dtype=dtype)
     cum0 = jnp.zeros(master_nodes.shape[0], dtype=dtype)
     static_normal_summary: dict[str, Any] = {}
     # Slip memory of a healed fault: 0 for full healing, (1 - h) D_c for partial.
@@ -3758,12 +4024,12 @@ def run_simulation_dumped(
 
         restart = model["restart_state"]
         if restart is not None and (restart["u"].size != total_dofs
-                                    or restart["plastic_slip"].size != master_nodes.shape[0]):
+                                    or restart["plastic_slip"].size != plastic0.size):
             raise ValueError("restart_from_file was produced on a different mesh.")
         static_state = solve_static_normal_phase(
             model, config,
             actuator_displacement=0.0 if restart is None else restart["actuator"],
-            plastic_slip=None if restart is None else restart["plastic_slip"],
+            plastic_slip=None if restart is None else np.asarray(restart["plastic_slip"]).reshape(plastic0.shape),
         )
         u0 = jnp.asarray(static_state["u"], dtype=dtype)
         plastic0 = jnp.asarray(static_state["plastic_slip"], dtype=dtype)
@@ -4055,7 +4321,7 @@ def run_simulation_dumped(
             stationary_dofs = stationary_iface_y[p]
             overlap = u_new[moving_dofs - 1] - u_new[stationary_dofs - 1]
             probes = jnp.stack((
-                diag["slip_rate"][p], diag["cum_slip"][p], diag["plastic_slip"][p],
+                diag["slip_rate"][p], diag["cum_slip"][p], along_fault(diag["plastic_slip"])[p],
                 diag["friction_coefficient"][p], signed_strength[p], overlap,
                 penalty_n * jnp.maximum(overlap, 0.0),
                 v_half_new[moving_dofs] - v_half_new[stationary_dofs],
@@ -4430,7 +4696,7 @@ def run_simulation_dumped(
         h5["phase_id"][frame_idx] = phase_id
         h5["step_id"][frame_idx] = step_id
         h5["interface/plastic_slip"][frame_idx] = np.asarray(
-            plastic_slip[interface_plot_mask], dtype=np.float32
+            along_fault(plastic_slip)[interface_plot_mask], dtype=np.float32
         )
         h5["interface/cumulative_slip"][frame_idx] = np.asarray(
             cum_slip[interface_plot_mask], dtype=np.float32
@@ -4484,7 +4750,7 @@ def run_simulation_dumped(
         group["phase_id"][frame_idx] = phase_id
         group["step_id"][frame_idx] = step_id
         values = {
-            "plastic_slip": plastic_slip,
+            "plastic_slip": along_fault(plastic_slip),
             "cumulative_slip": cum_slip,
             "rsf_state": rsf_state,
             "friction_coefficient": friction_coefficient,
