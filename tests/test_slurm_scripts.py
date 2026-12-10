@@ -22,6 +22,8 @@ def test_non_gb200_slurm_scripts_leave_memory_allocation_to_scheduler():
         "PMMA-RSF-GB200-R1-EXTENSION-SWEEP.slurm",
         "PMMA-RSF-GB200-R1-RSF-RATE-SWEEP.slurm",
         "PMMA-RSF-GB200-R1-CHAMFER-DEPTH-SWEEP.slurm",
+        "PMMA-RSF-GB200-CONVERGENCE-PILOT.slurm",
+        "PMMA-RSF-GB200-R1-CONVERGENCE.slurm",
         "PMMA-RSF-GB200-R1-CZM-XC-SWEEP.slurm",
         "PMMA-RSF-GB200-R1-NORMAL-DIP20-OUTER-SWEEP.slurm",
         "PMMA-RSF-GB200-R1-NORMAL-DIP-SWEEP.slurm",
