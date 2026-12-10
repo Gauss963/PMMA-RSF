@@ -73,3 +73,27 @@ def test_hex8_rejects_rate_state_and_2d():
     with pytest.raises(ValueError, match="slip-weakening"):
         build_case_model(case, replace(_coarse(cfg), element_type="hex8", dimension=3,
                                        thickness=50.0, friction_law="rate-state-vws"))
+
+
+def test_interval_grading_keeps_fine_nodes_and_ends():
+    from tatva.pmma.dynamics import _interval_graded_axis
+    nodes = _interval_graded_axis(0.0, 10000.0, 1000.0, 100.0, 1.1, 3000.0, 5000.0)
+    assert nodes[0] == 0.0 and nodes[-1] == 10000.0
+    assert np.all(np.diff(nodes) > 0)
+    fine = nodes[(nodes >= 3000.0 - 1e-9) & (nodes <= 5000.0 + 1e-9)]
+    assert np.allclose(fine, np.arange(3000.0, 5000.1, 100.0))
+    assert np.diff(nodes).max() <= 1000.0 + 1e-9
+    with pytest.raises(ValueError, match="divide"):
+        _interval_graded_axis(0.0, 10000.0, 1000.0, 300.0, 1.1, 3000.0, 5000.0)
+
+
+def test_rectangle_segments_on_the_fault_plane():
+    from tatva.pmma.dynamics import _segment_profile
+    y = np.array([0.0, 1.0, 2.0, 1.0])
+    z = np.array([0.0, 0.0, 0.0, 5.0])
+    out = _segment_profile(y, [[0.0, 2.0, 0.0, 5.0, 1.0], [1.0, 2.0, 0.0, 1.0, 7.0]],
+                           np.zeros(4), z)
+    assert out.tolist() == [1.0, 7.0, 7.0, 1.0]
+    assert _segment_profile(y, [[1.0, 2.0, 3.0]], np.zeros(4)).tolist() == [0.0, 3.0, 3.0, 3.0]
+    with pytest.raises(ValueError, match="3-D"):
+        _segment_profile(y, [[0.0, 2.0, 0.0, 5.0, 1.0]], np.zeros(4))

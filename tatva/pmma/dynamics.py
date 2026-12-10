@@ -214,16 +214,40 @@ class RunConfig:
     # blocks only feel the perturbation (the usual dynamic-rupture formulation).
     benchmark_mu_s_segments: list[list[float]] | None = None
     benchmark_background_shear_segments: list[list[float]] | None = None
+    # (A segment may also be [y_start, y_end, z_start, z_end, value]: a rectangle on
+    # the fault plane of a 3-D model.)
+    # 3-D only: interface output along the lines z = each value (nearest node row),
+    # instead of the mid-plane line alone.
+    interface_plot_z: list[float] | None = None
+    # Benchmark mesh grading (off by default): {"fine": h, "growth": g, "x": [lo, hi],
+    # "y": [lo, hi], "z": [lo, hi]}. Elements of size h on each interval (h must
+    # divide it), growing geometrically by g outside it up to mesh_size. "z" needs
+    # the hex8 model. Not combined with fault_end_refinement_size.
+    benchmark_mesh_grading: dict[str, Any] | None = None
 
 
 def _segment_profile(
-    y: np.ndarray, segments: list[list[float]], base: np.ndarray
+    y: np.ndarray, segments: list[list[float]], base: np.ndarray, z: np.ndarray | None = None
 ) -> np.ndarray:
     profile = np.array(base, dtype=np.float64, copy=True)
-    for y0, y1, value in segments:
+    for segment in segments:
+        if len(segment) == 3:
+            y0, y1, value = segment
+            z0 = z1 = None
+        elif len(segment) == 5:
+            if z is None:
+                raise ValueError("[y0, y1, z0, z1, value] segments need a 3-D model.")
+            y0, y1, z0, z1, value = segment
+        else:
+            raise ValueError(f"A benchmark segment has 3 or 5 entries, got {segment!r}")
         lo, hi = min(y0, y1), max(y0, y1)
         tol = 1.0e-9 * max(1.0, abs(lo), abs(hi))
-        profile[(y >= lo - tol) & (y <= hi + tol)] = float(value)
+        inside = (y >= lo - tol) & (y <= hi + tol)
+        if z0 is not None:
+            zlo, zhi = min(z0, z1), max(z0, z1)
+            ztol = 1.0e-9 * max(1.0, abs(zlo), abs(zhi))
+            inside &= (z >= zlo - ztol) & (z <= zhi + ztol)
+        profile[inside] = float(value)
     return profile
 
 
@@ -303,6 +327,35 @@ def _graded_axis_coordinates(start: float, length: float, mesh_size: float, fine
     return jnp.asarray(nodes, dtype=dtype)
 
 
+def _interval_graded_axis(start: float, length: float, coarse: float, fine: float,
+                          growth: float, lo: float, hi: float) -> np.ndarray:
+    """Nodes on [start, start + length]: spacing ``fine`` on [lo, hi] (clipped to the
+    axis), growing by ``growth`` per element outside it up to ``coarse``; the outer
+    sizes are scaled by a common factor so the axis ends exactly."""
+    end = start + length
+    lo, hi = max(lo, start), min(hi, end)
+    if hi <= lo:
+        raise ValueError("The fine interval lies outside the block.")
+    n = int(round((hi - lo) / fine))
+    if abs(n * fine - (hi - lo)) > 1e-6 * fine:
+        raise ValueError(f"The fine size {fine} must divide the interval [{lo}, {hi}].")
+
+    def outward(distance: float) -> list[float]:
+        sizes, size, total = [], fine, 0.0
+        while total < distance - 1e-9 * max(1.0, distance):
+            size = min(size * growth, coarse)
+            sizes.append(size)
+            total += size
+        return [x * distance / total for x in sizes] if sizes else []
+
+    middle = [lo + i * fine for i in range(n)] + [hi]
+    left = lo - np.cumsum(outward(lo - start))
+    right = hi + np.cumsum(outward(end - hi))
+    nodes = np.concatenate([left[::-1], middle, right])
+    nodes[0], nodes[-1] = start, end
+    return nodes
+
+
 def _structured_2d_boundary(
     spec: LegacyBlockSpec, nx: int, ny: int
 ) -> tuple[dict[str, jax.Array], dict[str, jax.Array]]:
@@ -335,7 +388,13 @@ def _structured_2d_grid(
 ) -> tuple[jax.Array, jax.Array, jax.Array, jax.Array, jax.Array, int, int]:
     x0, y0 = spec.origin
     lx, ly = spec.dimensions
-    if refinement:
+    if refinement and "intervals" in refinement:
+        graded = lambda start, length, interval: jnp.asarray(_interval_graded_axis(
+            start, length, mesh_size, refinement["size"], refinement["growth"], *interval),
+            dtype=dtype)
+        x_vals = graded(x0, lx, refinement["intervals"]["x"])
+        y_vals = graded(y0, ly, refinement["intervals"]["y"])
+    elif refinement:
         graded = lambda start, length, points: _graded_axis_coordinates(
             start, length, mesh_size, refinement["size"], refinement["growth"], points, dtype)
         x_vals = graded(x0, lx, refinement["x_points"])
@@ -587,8 +646,13 @@ def create_structured_hex_block(
     with the hexahedra just above it as parents.
     """
     mesh2d, nodes2d, segments2d = create_structured_quad_block(spec, mesh_size, dtype, **quad_kwargs)
-    z_vals = _thickness_coordinates(
-        thickness, mesh_size if thickness_mesh_size is None else float(thickness_mesh_size))
+    refinement = quad_kwargs.get("refinement") or {}
+    if "intervals" in refinement and "z" in refinement["intervals"]:
+        z_vals = _interval_graded_axis(0.0, thickness, mesh_size, refinement["size"],
+                                       refinement["growth"], *refinement["intervals"]["z"])
+    else:
+        z_vals = _thickness_coordinates(
+            thickness, mesh_size if thickness_mesh_size is None else float(thickness_mesh_size))
     n_layers = len(z_vals) - 1
     xy = np.asarray(mesh2d.coords, dtype=np.float64)
     quads = np.asarray(mesh2d.elements, dtype=np.int64)
@@ -667,7 +731,8 @@ def make_hex_dirichlet_dofs(
                                     (moving, "moving-block-back", 0)):
             nodes = np.asarray(block.boundary_nodes[face])
             z = np.asarray(block.mesh.coords, dtype=np.float64)[nodes, 2]
-            z_mid = 0.5 * (z.min() + z.max())
+            rows = np.unique(z)
+            z_mid = rows[np.argmin(np.abs(rows - 0.5 * (z.min() + z.max())))]  # nearest row
             line = nodes[np.isclose(z, z_mid, atol=1e-9 * max(1.0, z.max()))]
             if line.size == 0:
                 raise ValueError("No mid-plane node row on the outer face.")
@@ -915,11 +980,23 @@ def match_interface_nodes(
 def select_interface_plot_nodes(
     block: BlockModel,
     interface_nodes: jax.Array,
+    z_lines: list[float] | None = None,
 ) -> jax.Array:
     coords = np.asarray(block.mesh.coords[np.asarray(interface_nodes)])
     if coords.shape[1] == 2:
         order = np.argsort(coords[:, 1])
         return jnp.asarray(np.asarray(interface_nodes)[order], dtype=jnp.int32)
+    if z_lines:
+        # Lines at the nearest node rows, in increasing z, each ordered along y (the
+        # layer-major order of the interface nodes, so the plot mask keeps it).
+        z_vals = coords[:, 2]
+        rows = np.unique(z_vals)
+        picks = sorted({float(rows[np.argmin(np.abs(rows - z))]) for z in z_lines})
+        selected = []
+        for z_pick in picks:
+            line = np.asarray(interface_nodes)[np.isclose(z_vals, z_pick, atol=1e-6)]
+            selected.append(line[np.argsort(np.asarray(block.mesh.coords[line])[:, 1], kind="stable")])
+        return jnp.asarray(np.concatenate(selected), dtype=jnp.int32)
 
     z_vals = coords[:, 2]
     z_mid = 0.5 * (float(z_vals.min()) + float(z_vals.max()))
@@ -1342,6 +1419,15 @@ def build_case_model(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
         dimensions=(case.moving.dimensions[0], case.moving.dimensions[1] + extension),
     )
     refinement = None
+    grading = config.benchmark_mesh_grading
+    if grading is not None:
+        if config.fault_end_refinement_size is not None or extension > 0.0:
+            raise ValueError("benchmark_mesh_grading is not combined with other refinement.")
+        if "z" in grading and not use_hex:
+            raise ValueError("A z grading interval needs the hex8 model.")
+        refinement = {"size": float(grading["fine"]), "growth": float(grading["growth"]),
+                      "intervals": {k: [float(v) for v in grading[k]] for k in ("x", "y", "z")
+                                    if k in grading}}
     if config.fault_end_refinement_size is not None:
         fine = float(config.fault_end_refinement_size)
         growth = float(config.fault_end_refinement_growth)
@@ -1572,13 +1658,15 @@ def build_case_model(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
         dtype,
     )
     interface_y = np.asarray(moving.mesh.coords[np.asarray(master_nodes), 1], dtype=np.float64)
+    interface_z = (np.asarray(moving.mesh.coords[np.asarray(master_nodes), 2], dtype=np.float64)
+                   if dimension == 3 else None)
     if config.benchmark_mu_s_segments is not None:
         mu_s_profile = jnp.asarray(
             _segment_profile(interface_y, config.benchmark_mu_s_segments,
-                             np.asarray(mu_s_profile)), dtype=dtype)
+                             np.asarray(mu_s_profile), interface_z), dtype=dtype)
     background_shear_traction = jnp.asarray(
         _segment_profile(interface_y, config.benchmark_background_shear_segments or [],
-                         np.zeros(interface_y.shape)), dtype=dtype)
+                         np.zeros(interface_y.shape), interface_z), dtype=dtype)
     if config.leading_edge_creep_relaxation_time < 0.0:
         raise ValueError("leading_edge_creep_relaxation_time must be non-negative.")
     friction_law = str(config.friction_law).strip().lower().replace("_", "-")
@@ -1720,8 +1808,8 @@ def build_case_model(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
                 "traction-consistent-handoff requires a positive state effect "
                 "at every contact station."
             )
-    interface_plot_master_nodes = select_interface_plot_nodes(moving, master_nodes)
-    interface_plot_slave_nodes = select_interface_plot_nodes(stationary, slave_nodes)
+    interface_plot_master_nodes = select_interface_plot_nodes(moving, master_nodes, config.interface_plot_z)
+    interface_plot_slave_nodes = select_interface_plot_nodes(stationary, slave_nodes, config.interface_plot_z)
     interface_weights = moving.boundary_weights[case.simulation.master_surface][master_nodes]
     if extension > 0.0:
         segments = np.asarray(moving.boundary_segments[case.simulation.master_surface])
@@ -1759,7 +1847,7 @@ def build_case_model(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
     dt_contact = config.contact_safety_factor * math.sqrt(
         min_mass / max_contact_penalty / max_interface_weight
     )
-    if config.fault_end_refinement_size is not None:
+    if config.fault_end_refinement_size is not None or config.benchmark_mesh_grading is not None:
         # The global bound pairs the smallest nodal mass anywhere with the largest
         # interface weight, which on a graded mesh come from different nodes and
         # make dt scale with the finest size. Bound each contact pair by its own
@@ -3607,6 +3695,9 @@ def run_simulation_dumped(
     def along_fault(plastic: jax.Array) -> jax.Array:
         return plastic[..., 0] if vector_friction else plastic
 
+    def rate_magnitude(rate: jax.Array) -> jax.Array:
+        return jnp.sqrt(jnp.sum(rate**2, axis=-1)) if vector_friction else rate
+
     inverse_mass_moving_y = 1.0 / mass_flat[moving_iface_y]
     inverse_mass_stationary_y = 1.0 / mass_flat[stationary_iface_y]
     inverse_mass_sum_y = inverse_mass_moving_y + inverse_mass_stationary_y
@@ -3877,7 +3968,8 @@ def run_simulation_dumped(
         tau = jnp.where(in_contact[:, None], trial_tau - k_t * plastic_increment, 0.0)
         increment_norm = jnp.sqrt(jnp.sum(plastic_increment**2, axis=1))
         new_cum = cum_slip + increment_norm
-        new_slip_rate = increment_norm / dt
+        # Slip-rate vector (y, z); rate_magnitude() gives the 2-D-style scalar.
+        new_slip_rate = plastic_increment / dt
         tau = jnp.where(tangential_friction_active, tau, 0.0)
         new_plastic = jnp.where(tangential_friction_active, new_plastic, rel_tangent)
         new_cum = jnp.where(tangential_friction_active, new_cum, cum_slip)
@@ -4107,7 +4199,7 @@ def run_simulation_dumped(
         shear_traction = loading[1]
         loading_stop_reached_before = _shear_loading_stop_reached(
             cum_slip,
-            slip_rate,
+            rate_magnitude(slip_rate),
             shear_loading_stop_mask,
             critical_slip_profile,
             shear_loading_stop_slip,
@@ -4250,7 +4342,7 @@ def run_simulation_dumped(
             )
         loading_stop_reached_after = _shear_loading_stop_reached(
             diag["cum_slip"],
-            diag["slip_rate"],
+            rate_magnitude(diag["slip_rate"]),
             shear_loading_stop_mask,
             critical_slip_profile,
             shear_loading_stop_slip,
@@ -4321,7 +4413,7 @@ def run_simulation_dumped(
             stationary_dofs = stationary_iface_y[p]
             overlap = u_new[moving_dofs - 1] - u_new[stationary_dofs - 1]
             probes = jnp.stack((
-                diag["slip_rate"][p], diag["cum_slip"][p], along_fault(diag["plastic_slip"])[p],
+                rate_magnitude(diag["slip_rate"])[p], diag["cum_slip"][p], along_fault(diag["plastic_slip"])[p],
                 diag["friction_coefficient"][p], signed_strength[p], overlap,
                 penalty_n * jnp.maximum(overlap, 0.0),
                 v_half_new[moving_dofs] - v_half_new[stationary_dofs],
@@ -4714,8 +4806,13 @@ def run_simulation_dumped(
             friction_strength[interface_plot_mask], dtype=np.float32
         )
         h5["interface/slip_rate"][frame_idx] = np.asarray(
-            slip_rate[interface_plot_mask], dtype=np.float32
+            rate_magnitude(slip_rate)[interface_plot_mask], dtype=np.float32
         )
+        if vector_friction:
+            for name, value in (("plastic_slip_z", plastic_slip[:, 1]),
+                                ("slip_rate_y", slip_rate[:, 0]), ("slip_rate_z", slip_rate[:, 1])):
+                h5[f"interface/{name}"][frame_idx] = np.asarray(
+                    value[interface_plot_mask], dtype=np.float32)
 
     def save_high_rate_interface(
         h5: h5py.File,
@@ -4756,8 +4853,11 @@ def run_simulation_dumped(
             "friction_coefficient": friction_coefficient,
             "friction_velocity": friction_velocity,
             "friction_strength": friction_strength,
-            "slip_rate": slip_rate,
+            "slip_rate": rate_magnitude(slip_rate),
         }
+        if vector_friction:
+            values.update(plastic_slip_z=plastic_slip[:, 1], slip_rate_y=slip_rate[:, 0],
+                          slip_rate_z=slip_rate[:, 1])
         for name, value in values.items():
             group[name][frame_idx] = np.asarray(
                 value[interface_plot_mask], dtype=np.float32
@@ -5259,11 +5359,22 @@ def run_simulation_dumped(
                 compression=compression,
                 chunks=(1, int(interface_plot_master_nodes.shape[0])),
             )
+            if vector_friction:
+                for name in ("plastic_slip_z", "slip_rate_y", "slip_rate_z"):
+                    iface.create_dataset(
+                        name,
+                        shape=(total_frames, int(interface_plot_master_nodes.shape[0])),
+                        dtype="f4",
+                        compression=compression,
+                        chunks=(1, int(interface_plot_master_nodes.shape[0])),
+                    )
 
             if separate_interface_output:
                 high = h5.create_group("interface_high_rate")
                 high.attrs["sampling"] = "independent high-rate interface history"
                 high["contact_line_y"] = iface["contact_line_y"]
+                if dimension == 3:
+                    high["contact_line_z"] = iface["contact_line_z"]
                 high["master_nodes"] = iface["master_nodes"]
                 high["slave_nodes"] = iface["slave_nodes"]
                 high.create_dataset(
@@ -5284,7 +5395,7 @@ def run_simulation_dumped(
                     "friction_velocity",
                     "friction_strength",
                     "slip_rate",
-                ):
+                ) + (("plastic_slip_z", "slip_rate_y", "slip_rate_z") if vector_friction else ()):
                     high.create_dataset(
                         name,
                         shape=(
