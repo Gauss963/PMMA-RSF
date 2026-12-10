@@ -1857,7 +1857,12 @@ def build_case_model(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
     hmin = min(mesh_min_edge_length(moving.mesh), mesh_min_edge_length(stationary.mesh))
     cp = max(moving_material.cp, stationary_material.cp)
     dt_bulk = config.cfl * hmin / cp
-    min_mass = float(jnp.min(mass_flat[jnp.setdiff1d(jnp.arange(total_dofs), fixed_dofs)]))
+    # Smallest mass over the free dofs. A boolean mask, not jnp.setdiff1d, whose
+    # broadcast comparison needs total_dofs x fixed_dofs bytes (~100 GB for a 2-D
+    # 25 m TPV205 model, ~200 GB for TPV5 at 250 m); the minimum is the same number.
+    free_mask = np.ones(total_dofs, dtype=bool)
+    free_mask[np.asarray(fixed_dofs)] = False
+    min_mass = float(np.min(np.asarray(mass_flat)[free_mask]))
     max_interface_weight = float(jnp.max(interface_weights))
     max_contact_penalty = max(float(penalty_n), float(jnp.max(penalty_t)))
     dt_contact = config.contact_safety_factor * math.sqrt(
