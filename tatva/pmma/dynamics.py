@@ -219,6 +219,12 @@ class RunConfig:
     # 3-D only: interface output along the lines z = each value (nearest node row),
     # instead of the mid-plane line alone.
     interface_plot_z: list[float] | None = None
+    # hex8 only: initial fault normal traction (MPa, compression positive) as
+    # [y0, y1, z0, z1, value] rectangles, the normal counterpart of the background
+    # shear: contact and strength use it plus the penalty perturbation, the blocks
+    # carry only the perturbation, so no boundary normal load (normal_stress_override
+    # = 0) and no static normal phase are needed.
+    benchmark_background_normal_segments: list[list[float]] | None = None
     # Benchmark mesh grading (off by default): {"fine": h, "growth": g, "x": [lo, hi],
     # "y": [lo, hi], "z": [lo, hi]}. Elements of size h on each interval (h must
     # divide it), growing geometrically by g outside it up to mesh_size. "z" needs
@@ -1667,6 +1673,16 @@ def build_case_model(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
     background_shear_traction = jnp.asarray(
         _segment_profile(interface_y, config.benchmark_background_shear_segments or [],
                          np.zeros(interface_y.shape), interface_z), dtype=dtype)
+    background_normal_traction = None
+    if config.benchmark_background_normal_segments is not None:
+        if not use_hex:
+            raise ValueError("benchmark_background_normal_segments needs the hex8 model.")
+        if config.normal_phase_mode == "static":
+            raise ValueError("A background normal traction replaces the static normal phase; "
+                             "use normal_phase_mode='dynamic'.")
+        background_normal_traction = jnp.asarray(
+            _segment_profile(interface_y, config.benchmark_background_normal_segments,
+                             np.zeros(interface_y.shape), interface_z), dtype=dtype)
     if config.leading_edge_creep_relaxation_time < 0.0:
         raise ValueError("leading_edge_creep_relaxation_time must be non-negative.")
     friction_law = str(config.friction_law).strip().lower().replace("_", "-")
@@ -2427,6 +2443,7 @@ def build_case_model(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
         "fault_end_refinement_growth": float(config.fault_end_refinement_growth),
         "mu_s_profile": mu_s_profile,
         "background_shear_traction": background_shear_traction,
+        "background_normal_traction": background_normal_traction,
         "mu_k_profile": mu_k_profile,
         "critical_slip_profile": critical_slip_profile,
         "creep_weight_profile": creep_weight_profile,
@@ -3497,6 +3514,7 @@ def run_simulation_dumped(
     interface_weights = model["interface_weights"]
     mu_s_profile = model["mu_s_profile"]
     background_shear_traction = model["background_shear_traction"]
+    background_normal_traction = model.get("background_normal_traction")
     mu_k_profile = model["mu_k_profile"]
     critical_slip_profile = model["critical_slip_profile"]
     creep_weight_profile = model["creep_weight_profile"]
@@ -3938,11 +3956,18 @@ def run_simulation_dumped(
             u_moving[master_nodes, 0] - u_stationary[slave_nodes, 0] - interface_initial_gap
         )
         penetration = jnp.maximum(rel_normal, 0.0)
-        in_contact = penetration > 0.0
         rel_tangent = u_moving[master_nodes, 1:] - u_stationary[slave_nodes, 1:]   # (n, 2)
         k_t = jnp.broadcast_to(penalty_t, master_nodes.shape)[:, None]
         trial_tau = k_t * (rel_tangent - plastic_slip)
-        normal_traction = penalty_n * penetration
+        if background_normal_traction is None:
+            normal_traction = penalty_n * penetration
+            normal_force = normal_traction
+        else:
+            # Total traction = initial + penalty perturbation (which may be tensile);
+            # the blocks carry only the change from the initial traction.
+            normal_traction = jnp.maximum(background_normal_traction + penalty_n * rel_normal, 0.0)
+            normal_force = normal_traction - background_normal_traction
+        in_contact = normal_traction > 0.0
         mu_eff = jnp.maximum(
             mu_k_profile,
             mu_s_profile
@@ -3976,8 +4001,8 @@ def run_simulation_dumped(
         new_slip_rate = jnp.where(tangential_friction_active, new_slip_rate, 0.0)
 
         forces = jnp.zeros(total_dofs, dtype=dtype)
-        forces = forces.at[moving_iface_x].add(interface_weights * normal_traction)
-        forces = forces.at[stationary_iface_x].add(-interface_weights * normal_traction)
+        forces = forces.at[moving_iface_x].add(interface_weights * normal_force)
+        forces = forces.at[stationary_iface_x].add(-interface_weights * normal_force)
         forces = forces.at[moving_iface_y].add(interface_weights * tau[:, 0])
         forces = forces.at[stationary_iface_y].add(-interface_weights * tau[:, 0])
         forces = forces.at[moving_iface_z].add(interface_weights * tau[:, 1])
