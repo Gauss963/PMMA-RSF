@@ -16,6 +16,7 @@ undamaged mu_s profile.
 
 from __future__ import annotations
 
+import os
 from typing import Any
 
 import jax
@@ -52,6 +53,25 @@ def _block_stiffness(block, material) -> sps.csr_matrix:
         hessian = sparse.jacfwd(jax.grad(energy), colored, color_batch_size=8)
         matrix = hessian(jnp.zeros(n_dofs, dtype=jnp.float64)).to_csr()
     return sps.csr_matrix(matrix)
+
+
+def _linear_solve(matrix, rhs):
+    """Direct solve; SuperLU by default, CHOLMOD on request for large symmetric systems.
+
+    SciPy's SuperLU uses 32-bit indices and fails beyond a few million dofs, so
+    PMMA_STATIC_LINEAR_SOLVER=cholmod selects a 64-bit supernodal Cholesky. It is
+    valid only while no pair slides (the sliding coupling is non-symmetric).
+    """
+    if os.environ.get("PMMA_STATIC_LINEAR_SOLVER", "superlu") != "cholmod":
+        return spla.spsolve(matrix, rhs)
+    asymmetry = abs(matrix - matrix.T).max()
+    if asymmetry > 1.0e-12 * abs(matrix).max():
+        raise ValueError(f"CHOLMOD needs a symmetric matrix (asymmetry {asymmetry:.3e}).")
+    from sksparse.cholmod import cho_factor  # scikit-sparse >= 0.5
+    matrix = sps.csc_matrix(matrix)
+    matrix.indices = matrix.indices.astype(np.int64)
+    matrix.indptr = matrix.indptr.astype(np.int64)
+    return cho_factor(matrix).solve(rhs)
 
 
 def solve_static_normal_phase(model: dict[str, Any], config, *, max_iterations: int = 100,
@@ -160,7 +180,7 @@ def solve_static_normal_phase(model: dict[str, Any], config, *, max_iterations: 
         np.add.at(rhs, sy, -slide * gap)
         np.add.at(rhs, my, tangential * stuck_offset)   # stuck: tau = kt (tangent - stuck_offset)
         np.add.at(rhs, sy, -tangential * stuck_offset)
-        q = spla.spsolve(matrix, transform.T @ rhs)
+        q = _linear_solve(matrix, transform.T @ rhs)
         u = transform @ q
         overlap = u[mx] - u[sx] - gap
         tangent = u[my] - u[sy]

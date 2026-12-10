@@ -198,6 +198,25 @@ class RunConfig:
     normal_stress_override: float | None = None
     shear_tau_k_override: float | None = None
     shear_tau_s_override: float | None = None
+    # Benchmark inputs (SCEC TPV205-2D); both off by default. Each is a list of
+    # [y_start, y_end, value] segments along the fault, later segments overriding
+    # earlier ones, end points included. mu_s segments replace the static friction
+    # coefficient; background shear segments give an initial fault shear traction
+    # (MPa) that enters the slip-weakening yield check as a prestress, while the
+    # blocks only feel the perturbation (the usual dynamic-rupture formulation).
+    benchmark_mu_s_segments: list[list[float]] | None = None
+    benchmark_background_shear_segments: list[list[float]] | None = None
+
+
+def _segment_profile(
+    y: np.ndarray, segments: list[list[float]], base: np.ndarray
+) -> np.ndarray:
+    profile = np.array(base, dtype=np.float64, copy=True)
+    for y0, y1, value in segments:
+        lo, hi = min(y0, y1), max(y0, y1)
+        tol = 1.0e-9 * max(1.0, abs(lo), abs(hi))
+        profile[(y >= lo - tol) & (y <= hi + tol)] = float(value)
+    return profile
 
 
 @dataclass(frozen=True)
@@ -1384,6 +1403,14 @@ def build_case_model(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
         config.leading_edge_creep_mu_k,
         dtype,
     )
+    interface_y = np.asarray(moving.mesh.coords[np.asarray(master_nodes), 1], dtype=np.float64)
+    if config.benchmark_mu_s_segments is not None:
+        mu_s_profile = jnp.asarray(
+            _segment_profile(interface_y, config.benchmark_mu_s_segments,
+                             np.asarray(mu_s_profile)), dtype=dtype)
+    background_shear_traction = jnp.asarray(
+        _segment_profile(interface_y, config.benchmark_background_shear_segments or [],
+                         np.zeros(interface_y.shape)), dtype=dtype)
     if config.leading_edge_creep_relaxation_time < 0.0:
         raise ValueError("leading_edge_creep_relaxation_time must be non-negative.")
     friction_law = str(config.friction_law).strip().lower().replace("_", "-")
@@ -2143,6 +2170,7 @@ def build_case_model(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
                                       else float(config.fault_end_refinement_size)),
         "fault_end_refinement_growth": float(config.fault_end_refinement_growth),
         "mu_s_profile": mu_s_profile,
+        "background_shear_traction": background_shear_traction,
         "mu_k_profile": mu_k_profile,
         "critical_slip_profile": critical_slip_profile,
         "creep_weight_profile": creep_weight_profile,
@@ -3210,6 +3238,7 @@ def run_simulation_dumped(
     slave_nodes = model["slave_nodes"]
     interface_weights = model["interface_weights"]
     mu_s_profile = model["mu_s_profile"]
+    background_shear_traction = model["background_shear_traction"]
     mu_k_profile = model["mu_k_profile"]
     critical_slip_profile = model["critical_slip_profile"]
     creep_weight_profile = model["creep_weight_profile"]
@@ -3549,10 +3578,15 @@ def run_simulation_dumped(
             tau = jnp.zeros_like(trial_tau)
         else:
             yield_tau = friction_strength
-            sliding = in_contact & (jnp.abs(trial_tau) > yield_tau)
+            # Benchmark prestress (zero by default): the yield check sees the total
+            # traction; tau below stays the perturbation carried by the penalty.
+            yield_trial_tau = trial_tau + jnp.where(
+                tangential_friction_active, background_shear_traction, 0.0
+            )
+            sliding = in_contact & (jnp.abs(yield_trial_tau) > yield_tau)
             plastic_correction = (
-                jnp.sign(trial_tau)
-                * jnp.maximum(jnp.abs(trial_tau) - yield_tau, 0.0)
+                jnp.sign(yield_trial_tau)
+                * jnp.maximum(jnp.abs(yield_trial_tau) - yield_tau, 0.0)
                 / penalty_t
             )
             viscous_fraction = dt / (dt + creep_relaxation_time)
