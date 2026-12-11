@@ -14,7 +14,7 @@ REMOTE=${REMOTE:-zinfandel.ncree.org}
 REMOTE_RUNS=${REMOTE_RUNS:-PMMA-LSW-GPU/runs}
 LOCAL=${LOCAL:-/Volumes/Gauss-T7/tatva/runs/zinfandel}
 INTERVAL=${INTERVAL:-600}
-ssh_() { ssh -o BatchMode=yes -o ConnectTimeout=20 "$REMOTE" "$@"; }
+ssh_() { ssh -n -o BatchMode=yes -o ConnectTimeout=20 "$REMOTE" "$@"; }
 log() { echo "$(date '+%F %T') $*"; }
 
 sync_once() {
@@ -31,7 +31,7 @@ sync_once() {
       done_=0; [ -f \"\$run/complete\" ] && done_=1
       echo \"\$run \$e \$next \$done_\"
     done") || { log "ssh listing failed"; return; }
-  while read -r run e next done_; do
+  while read -r run e next done_ <&3; do
     [[ -n "$run" ]] || continue
     local rdir="$REMOTE_RUNS/$run/ev$e" ldir="$LOCAL/$run/ev$e"
     if [[ ! -f "$ldir/.verified" ]]; then
@@ -55,7 +55,7 @@ sync_once() {
         ssh_ "rm -f $rdir/data/simulation.h5" && log "$run ev$e remote h5 removed"
       fi
     fi
-  done <<< "$listing"
+  done 3<<< "$listing"
   log "remote $(ssh_ 'df -h ~ | tail -1' 2>/dev/null)"
 }
 
