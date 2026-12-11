@@ -2,6 +2,7 @@
 # Repeated events on one zinfandel V100 (serial JAX on CUDA), same event chaining as
 # slurm/PMMA-LSW-F1-events.slurm: event 1 runs CASE, later events restart from the
 # previous event's final state with RESTART_CASE. Resubmitting skips completed events.
+# Run scripts/zinfandel_sync.sh locally to pull finished events and free home space.
 #SBATCH --partition=v100-32g
 #SBATCH --job-name=LSW-gpu
 #SBATCH --nodes=1
@@ -48,6 +49,14 @@ for ((e = 1; e <= EVENTS; e++)); do
     sed "s#^restart_from_file = \"PREVIOUS_EVENT\"\$#restart_from_file = \"$RUN_DIR/ev$((e - 1))/data/simulation.h5\"#" \
       "$RESTART_CASE" > "$case_file"
   fi
+  # Home holds only 100 GB; scripts/zinfandel_sync.sh pulls finished events away.
+  # Wait for MIN_FREE_GB before starting an event rather than fail half-way.
+  waited=0
+  while (( $(df -BG --output=avail "$HOME" | tail -1 | tr -dc 0-9) < ${MIN_FREE_GB:-12} )); do
+    (( waited == 0 )) && echo "ev$e waiting for space $(date)"
+    (( waited >= ${MAX_SPACE_WAIT:-86400} )) && { echo "ev$e: no space after waiting; stopping"; exit 0; }
+    sleep 600; waited=$((waited + 600))
+  done
   args=()
   [[ -f "$dir/data/checkpoint.npz" ]] && args+=(--resume)
   limit=$((end - $(date +%s) - 600))
@@ -57,4 +66,5 @@ for ((e = 1; e <= EVENTS; e++)); do
     --run-dir "$dir" --time-limit-seconds "$limit" "${args[@]+"${args[@]}"}"
   grep -qs '"completed"' "$dir/status.json" || { echo "ev$e stopped before completing"; exit 0; }
 done
+touch "$RUN_DIR/complete"   # lets the sync script release the last event
 echo "end=$(date -u +%FT%TZ)"
