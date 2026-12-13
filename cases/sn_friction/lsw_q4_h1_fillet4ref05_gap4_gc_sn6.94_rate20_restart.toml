@@ -1,0 +1,74 @@
+# sigma_n-dependent friction (gc): sigma_n = 6.94 MPa, mu_s/mu_k = 0.465/0.265, D_c = 9.3 um. See scripts/make_sn_friction_cases.py.
+[case]
+name = "lsw-q4-h1-fillet4ref05-gap4-gc-sn6.94-rate20-restart"
+reference = "docs/note.md (2026-12-13): sigma_n sweep with sigma_n-dependent friction"
+
+[geometry.moving]
+origin = [0.0, 0.0]
+dimensions = [200.0, 500.0]
+
+[geometry.stationary]
+origin = [200.0, 0.0]
+dimensions = [145.0, 550.0]
+
+[material]
+density = 1.148e-9
+young_modulus = 7662.0
+poisson_ratio = 0.2
+
+[friction]
+mu_s = 0.465
+mu_k = 0.265
+d_c = 0.00930 # 9.3 um
+
+[solver]
+mesh_size = 1.0
+element_type = "quad4"
+moving_leading_fault_fillet_radius = 4.0
+fault_end_refinement_size = 0.5
+fault_end_refinement_growth = 1.2
+simulation_time = 0.039
+cfl = 0.35
+dtype = "float64"
+normal_penalty = 76620.0
+tangential_penalty = 7662.0
+contact_safety_factor = 0.25  # dt from the stability bound (no override)
+friction_law = "slip-weakening"
+normal_loading_mode = "stress"
+normal_stress_override = 6.94
+normal_phase_mode = "static"
+normal_phase_time = 0.002  # explicit hold after the static normal solve
+normal_ramp_time = 0.0
+reset_slip_weakening_at_shear_start = true
+restart_from_file = "PREVIOUS_EVENT"
+healing_fraction = 1.0
+shear_loading_mode = "spring-displacement"
+shear_loading_stiffness = 25.0  # K ~ 250 kN/mm (t0151/t0153 events) over a 200 x 50 mm face
+shear_spring_rigid_face = true
+shear_loading_face_gap = 4.0
+shear_displacement_k_override = 0.0
+shear_displacement_s_override = 0.0
+shear_ramp_time = 0.0
+shear_ramp_shape = "half-cosine"
+shear_post_ramp_rate = 20
+shear_phase_time = 0.039
+tau_k_start_fraction_override = 1.0
+tau_k_full_fraction_override = 1.0
+lock_shear_edge_during_normal = false
+relax_tangential_contact_during_normal = false
+stop_shear_loading_on_rupture = true
+shear_loading_stop_coverage_fraction = 1.0
+shear_loading_stop_min_y = 0.0
+shear_loading_stop_max_y = 480.0
+
+[output]
+frames_per_phase = 20
+shear_frames_per_phase = 390 # bulk every 100 us
+interface_frames_per_phase = 20
+shear_interface_frames_per_phase = 39000 # interface and gauges every 1 us
+include_initial_frame = false
+compression = "lzf"
+store_bulk_strain = false
+store_bulk_velocity = true
+checkpoint_interval_seconds = 600.0
+gauge_boxes = [[195.0, 200.0, 97.0, 103.0], [195.0, 200.0, 172.0, 178.0], [195.0, 200.0, 247.0, 253.0], [195.0, 200.0, 322.0, 328.0], [195.0, 200.0, 397.0, 403.0]]
