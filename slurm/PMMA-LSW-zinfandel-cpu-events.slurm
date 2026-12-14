@@ -1,13 +1,15 @@
 #!/bin/bash
-# Repeated events on zinfandel CPU nodes (cpu-2g, MPI + JAX CPU), same event chaining as
+# NOT RECOMMENDED: 2026-12-14 test (chamfer, sigma_n 6) ran ~20 steps/s on node-12, vs ~560 on a
+# V100 and ~190 on F1 hm112 4x4; a chamfer event would take about a day here.
+# Repeated events on zinfandel CPU nodes (cpu-2g, one JAX CPU process), same event chaining as
 # slurm/PMMA-LSW-F1-events.slurm: event 1 runs CASE, later events restart from the
 # previous event's final state with RESTART_CASE. Resubmitting skips completed events.
 # Run scripts/zinfandel_sync.sh locally to pull finished events and free home space.
 #SBATCH --partition=cpu-2g
 #SBATCH --job-name=LSW-cpu
 #SBATCH --nodes=1
-#SBATCH --ntasks=4
-#SBATCH --cpus-per-task=4
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
 #SBATCH --hint=nomultithread
 #SBATCH --time=14-00:00:00
 #SBATCH --output=/home/r14521220/PMMA-LSW-GPU/logs/%x-%j.out
@@ -15,7 +17,7 @@
 
 set -euo pipefail
 ROOT=${ROOT:-$HOME/PMMA-LSW-GPU}
-PYTHON=$HOME/miniconda3/envs/tatva/bin/python
+PYTHON=${PYTHON:-$HOME/miniconda3/envs/tatva-gpu/bin/python}  # no mpi4py: runs as one serial process
 RUN_DIR=${RUN_DIR:?Set the run directory}
 EVENTS=${EVENTS:?Set the number of events}
 CASE=${CASE:?Set the event-1 case TOML}
@@ -61,9 +63,8 @@ for ((e = 1; e <= EVENTS; e++)); do
   limit=$((end - $(date +%s) - 600))
   [[ $limit -gt 0 ]]
   echo "ev$e starting $(date)"
-  mpirun -np "$SLURM_NTASKS" --map-by slot:PE=$SLURM_CPUS_PER_TASK --bind-to core \
-    -x OMP_NUM_THREADS -x TF_NUM_INTRAOP_THREADS -x TF_NUM_INTEROP_THREADS -x XLA_FLAGS -x JAX_PLATFORMS -x PYTHONPATH -x PYTHONUNBUFFERED \
-    "$PYTHON" "$ROOT/scripts/run_lsw_case.py" "$case_file" \
+  # Single process (no MPI): the tatva env's mpi4jax does not match /opt/openmpi.
+  "$PYTHON" "$ROOT/scripts/run_lsw_case.py" "$case_file" \
     --run-dir "$dir" --time-limit-seconds "$limit" "${args[@]+"${args[@]}"}"
   grep -qs '"completed"' "$dir/status.json" || { echo "ev$e stopped before completing"; exit 0; }
 done
