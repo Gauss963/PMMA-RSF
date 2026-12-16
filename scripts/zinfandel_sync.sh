@@ -8,13 +8,14 @@
 # complete (RUN_DIR/complete, written by the job after its last event). Small files
 # (inputs, stats, status) stay on zinfandel.
 #
-# Usage: nohup caffeinate -i scripts/zinfandel_sync.sh > sync.log 2>&1 &
+# Usage: nohup caffeinate -i scripts/zinfandel_sync.sh >> /Volumes/Gauss-T7/tatva/runs/zinfandel-sync.log 2>&1 &
 set -uo pipefail
 REMOTE=${REMOTE:-zinfandel.ncree.org}
 REMOTE_RUNS=${REMOTE_RUNS:-PMMA-LSW-GPU/runs}
-LOCAL=${LOCAL:-/Volumes/Gauss-T7/tatva/runs/zinfandel}
+LOCAL=${LOCAL:-/Volumes/Gauss-T7/tatva/runs}  # one folder per run: runs/TSxxxx/evN
 INTERVAL=${INTERVAL:-600}
-ssh_() { ssh -n -o BatchMode=yes -o ConnectTimeout=20 "$REMOTE" "$@"; }
+SSH_OPTS="-o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=30 -o ServerAliveCountMax=4"
+ssh_() { ssh -n $SSH_OPTS "$REMOTE" "$@"; }  # a dead link ends the call instead of hanging
 log() { echo "$(date '+%F %T') $*"; }
 
 sync_once() {
@@ -36,8 +37,8 @@ sync_once() {
     local rdir="$REMOTE_RUNS/$run/ev$e" ldir="$LOCAL/$run/ev$e"
     if [[ ! -f "$ldir/.verified" ]]; then
       mkdir -p "$ldir"
-      rsync -a --partial -e "ssh -o BatchMode=yes" "$REMOTE:$rdir/" "$ldir/" \
-        && rsync -a -e "ssh -o BatchMode=yes" "$REMOTE:$REMOTE_RUNS/$run/ev$e.toml" "$LOCAL/$run/" \
+      rsync -a --partial -e "ssh $SSH_OPTS" "$REMOTE:$rdir/" "$ldir/" \
+        && rsync -a -e "ssh $SSH_OPTS" "$REMOTE:$REMOTE_RUNS/$run/ev$e.toml" "$LOCAL/$run/" \
         || { log "$run ev$e rsync failed"; continue; }
       local rsum lsum
       rsum=$(ssh_ "sha256sum $rdir/data/simulation.h5 2>/dev/null" | cut -d' ' -f1)
