@@ -1,0 +1,47 @@
+{
+  "mesh_size_mm": 2.0,
+  "fillet_R_mm": 4.0,
+  "face_gap_mm": 7.0,
+  "sigma_n_MPa": 28.0,
+  "targets": {
+    "glass transition": {
+      "T_C": 105.0,
+      "Q_J": 21.847404687360005,
+      "delta_mm": 1.2441386923612672,
+      "F_kN": 168.23043225402142,
+      "tau_mean_fault_MPa": 7.646837829728247,
+      "mu_mean_bare": 0.21355125027163127,
+      "mu_max": 0.44308074113538165,
+      "y_of_mu_max_mm": 14.0,
+      "fraction_above_mu_s": 0.0,
+      "sigma_n_max_MPa": 305.4368484423866,
+      "closed_fillet_pairs": 0
+    },
+    "fully molten": {
+      "T_C": 210.0,
+      "Q_J": 60.897392653440015,
+      "delta_mm": 1.5613108141428378,
+      "F_kN": 211.1179362548537,
+      "tau_mean_fault_MPa": 9.596269829766078,
+      "mu_mean_bare": 0.2740252203867352,
+      "mu_max": 0.553098637797307,
+      "y_of_mu_max_mm": 14.0,
+      "fraction_above_mu_s": 0.0,
+      "sigma_n_max_MPa": 338.7283794121195,
+      "closed_fillet_pairs": 0
+    },
+    "onset of decomposition": {
+      "T_C": 270.0,
+      "Q_J": 88.49945353536002,
+      "delta_mm": 1.7376951227305832,
+      "F_kN": 234.96833867279508,
+      "tau_mean_fault_MPa": 10.680379030581594,
+      "mu_mean_bare": 0.30856941106125463,
+      "mu_max": 0.6163273761031929,
+      "y_of_mu_max_mm": 16.0,
+      "fraction_above_mu_s": 0.0,
+      "sigma_n_max_MPa": 357.242313231204,
+      "closed_fillet_pairs": 0
+    }
+  }
+}

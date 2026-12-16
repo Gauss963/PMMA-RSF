@@ -1,0 +1,74 @@
+{
+  "mesh_size_mm": 0.5,
+  "cut_along_mm": 100.0,
+  "cut_depth_mm": 20.0,
+  "fault_y_mm": [
+    100.0,
+    400.0
+  ],
+  "sigma_n_MPa": 28.0,
+  "F0_kN": 30.29285630715135,
+  "tau0_MPa": 2.01952375381009,
+  "k_kN_per_mm": 100.52519872553734,
+  "k_over_Af_MPa_per_mm": 6.701679915035823,
+  "cases": {
+    "same delta as full fault": {
+      "delta_mm": 1.1328220829276499,
+      "dU_J": 63.82701721534354,
+      "F_kN": 144.1305168832101,
+      "tau_mean_fault_MPa": 9.60870112554734,
+      "mu_mean": 0.23911364952336855,
+      "mu_max": 0.43308981074704256,
+      "y_of_mu_max_mm": 128.0,
+      "length_above_mu_s_mm": 0.0,
+      "sigma_n_min_MPa": 30.21274682353443,
+      "sigma_n_max_MPa": 1099.4310442249887,
+      "closed_cut_pairs": 4
+    },
+    "glass transition": {
+      "delta_mm": 0.6641769075319793,
+      "dU_J": 21.847404673313022,
+      "F_kN": 97.00174237965122,
+      "tau_mean_fault_MPa": 6.466782825310081,
+      "mu_mean": 0.16582229959970393,
+      "mu_max": 0.3182523775275938,
+      "y_of_mu_max_mm": 137.5,
+      "length_above_mu_s_mm": 0.0,
+      "sigma_n_min_MPa": 31.243413150913888,
+      "sigma_n_max_MPa": 1067.6634217204364,
+      "closed_cut_pairs": 3,
+      "T_C": 105.0,
+      "Q_J": 21.847404687360005
+    },
+    "fully molten": {
+      "delta_mm": 1.1065808557131853,
+      "dU_J": 60.897397144282586,
+      "F_kN": 141.491845792506,
+      "tau_mean_fault_MPa": 9.4327897195004,
+      "mu_mean": 0.23479793777802765,
+      "mu_max": 0.4261299558166351,
+      "y_of_mu_max_mm": 128.5,
+      "length_above_mu_s_mm": 0.0,
+      "sigma_n_min_MPa": 30.2750962097023,
+      "sigma_n_max_MPa": 1097.780289981565,
+      "closed_cut_pairs": 4,
+      "T_C": 210.0,
+      "Q_J": 60.897392653440015
+    },
+    "onset of decomposition": {
+      "delta_mm": 1.3338162226153065,
+      "dU_J": 88.49945228883718,
+      "F_kN": 164.25787602059555,
+      "tau_mean_fault_MPa": 10.950525068039703,
+      "mu_mean": 0.2745842822116905,
+      "mu_max": 0.4923594412862247,
+      "y_of_mu_max_mm": 122.0,
+      "length_above_mu_s_mm": 0.0,
+      "sigma_n_min_MPa": 29.712231084215563,
+      "sigma_n_max_MPa": 1112.1086594095548,
+      "closed_cut_pairs": 3,
+      "T_C": 270.0,
+      "Q_J": 88.49945353536002
+    }
+  }
+}

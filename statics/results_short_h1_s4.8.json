@@ -1,0 +1,30 @@
+{
+  "mesh_size_mm": 1.0,
+  "cut_along_mm": 100.0,
+  "cut_depth_mm": 20.0,
+  "fault_y_mm": [
+    100.0,
+    400.0
+  ],
+  "sigma_back_MPa": 4.8,
+  "F0_kN": 5.1725549400596735,
+  "tau0_MPa": 0.34483699600397827,
+  "k_kN_per_mm": 100.1798826663822,
+  "k_over_Af_MPa_per_mm": 6.67865884442548,
+  "cases": {
+    "onset of slip": {
+      "delta_mm": 0.3777359111812951,
+      "dU_J": 7.1470541566349715,
+      "F_kN": 43.014094201078926,
+      "tau_mean_fault_MPa": 2.8676062800719286,
+      "mu_mean": 0.4330125672880237,
+      "mu_max": 0.7999995310628183,
+      "y_of_mu_max_mm": 112.0,
+      "length_above_mu_s_mm": 0.0,
+      "sigma_n_min_MPa": 4.662993557597098,
+      "sigma_n_max_MPa": 209.67394957057505,
+      "closed_cut_pairs": 0,
+      "sigma_n_mean_fault_MPa": 8.000000000003421
+    }
+  }
+}
