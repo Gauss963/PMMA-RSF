@@ -7,6 +7,8 @@ experiments go 0.67 -> 0.87 -> 1.24 Cs. Two levers, separately and together:
   gc   : mu_s/mu_k fixed at 0.465/0.265, D_c scaled so G_c = 0.5 (mu_s - mu_k) sigma_n D_c stays at its
          6.94 MPa value (D_c = 9.3 um there).
   mugc : experimental mu_s/mu_k and the same constant G_c (D_c = 9.3 um at 6.94 MPa).
+  dcX  : experimental mu_s/mu_k at 6.94 MPa with D_c = X um ("p" for the decimal point), to find the
+         D_c below which the repeated events settle on supershear (TS0400: 1.49 Cs at Xc ~ half of 9.3 um's).
 Usage: make_sn_friction_cases.py [OUTDIR]
 """
 from pathlib import Path
@@ -24,7 +26,13 @@ GC_REF = {"fixed": (FIXED[0] - FIXED[1]) * SIGMA_REF * DC_REF,
           "experiment": (EXPERIMENT[SIGMA_REF][0] - EXPERIMENT[SIGMA_REF][1]) * SIGMA_REF * DC_REF}
 
 
+DC_SCAN = {"dc5": 6.94, "dc6p5": 6.94, "dc8": 6.94}
+
+
 def parameters(variant, sigma):
+    if variant.startswith("dc"):
+        mu_s, mu_k = EXPERIMENT[sigma]
+        return mu_s, mu_k, float(variant[2:].replace("p", ".")) * 1e-3
     mu_s, mu_k = FIXED if variant == "gc" else EXPERIMENT[sigma]
     if variant == "mu":
         d_c = DC_REF
@@ -68,8 +76,9 @@ def text(variant, sigma, restart):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     n = 0
-    for variant in ("mu", "gc", "mugc"):
-        for sigma in EXPERIMENT:
+    runs = [(v, s) for v in ("mu", "gc", "mugc") for s in EXPERIMENT] + list(DC_SCAN.items())
+    for variant, sigma in runs:
+        if True:
             for restart in (False, True):
                 name = f"lsw_q4_h1_fillet4ref05_gap4_{variant}_sn{sigma:g}_rate{RATE}_{'restart' if restart else 'ev1'}.toml"
                 (OUT / name).write_text(text(variant, sigma, restart))
