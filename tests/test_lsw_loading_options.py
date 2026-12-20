@@ -267,6 +267,33 @@ def test_filleted_refined_dynamics_holds_static_start(tmp_path):
     assert kinetic.max() < 1e-4 * history[normal, columns.index("elastic_energy")].max()
 
 
+def test_short_fault_cuts_leave_only_the_middle_in_contact():
+    from tatva.pmma.static_normal import solve_static_normal_phase
+
+    case, cfg, _, _ = load_lsw_case(SOURCE)
+    cfg = _static_spring_cfg(cfg, mesh_size=5.0, time_step_override=None, fault_end_refinement_size=1.0,
+                             moving_leading_chamfer_along_fault=0.0, moving_leading_chamfer_perpendicular=0.0,
+                             moving_leading_fault_fillet_radius=0.0, moving_loading_fault_fillet_radius=0.0,
+                             moving_fault_cut_along=100.0, moving_fault_cut_depth=20.0)
+    model = build_case_model(case, cfg)
+    coords = np.asarray(model["moving"].mesh.coords, dtype=np.float64)
+    # The cut faces are straight: 20 mm deep at the end faces, zero at y = 100 and 400.
+    right_edge = {y: coords[coords[:, 1] == y, 0].max() for y in np.unique(coords[:, 1])}
+    y = np.array(sorted(right_edge)); x = np.array([right_edge[v] for v in y])
+    np.testing.assert_allclose(x, 200.0 - 20.0 * np.clip(np.maximum(100.0 - y, y - 400.0) / 100.0, 0, 1),
+                               atol=1e-4)
+    master = np.asarray(model["master_nodes"])
+    assert coords[master, 1].min() == 100.0 and coords[master, 1].max() == 400.0
+    assert np.all(np.asarray(model["interface_initial_gap"]) == 0.0)
+    weights = np.asarray(model["interface_weights"], dtype=np.float64)
+    assert weights.sum() == pytest.approx(300.0, rel=1e-6)
+    assert np.diff(np.sort(coords[master, 1])).min() == pytest.approx(1.0, rel=1e-6)
+    # The whole normal load on the 500 mm back passes through the 300 mm fault.
+    state = solve_static_normal_phase(model, cfg)
+    assert state["relative_residual"] < 1e-9
+    assert np.sum(weights * state["sigma_n"]) == pytest.approx(16.0 * 500.0, rel=1e-6)
+
+
 def test_restart_continues_from_previous_final_state(tmp_path):
     case, cfg, _, _ = load_lsw_case(SOURCE)
     first_cfg = _static_spring_cfg(cfg, shear_displacement_s_override=0.05)

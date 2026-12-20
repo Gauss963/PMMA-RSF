@@ -97,6 +97,11 @@ class RunConfig:
     # fault; contact pairs on the fillet start with the geometric normal gap.
     moving_leading_fault_fillet_radius: float = 0.0
     moving_loading_fault_fillet_radius: float = 0.0
+    # Short fault: both fault-side corners of the moving block cut off by straight cuts
+    # running this far along the fault and this deep normal to it at the end faces [mm].
+    # Only the face left between the cuts is in contact; the cut faces are free.
+    moving_fault_cut_along: float = 0.0
+    moving_fault_cut_depth: float = 0.0
     # Local refinement around both fault ends (rows) and the fault plane (columns) of
     # both blocks: element size grows geometrically from this size [mm] to mesh_size.
     fault_end_refinement_size: float | None = None
@@ -445,6 +450,8 @@ def create_structured_quad_block(
     leading_chamfer_perpendicular: float = 0.0,
     leading_fillet_radius: float = 0.0,
     loading_fillet_radius: float = 0.0,
+    fault_cut_along: float = 0.0,
+    fault_cut_depth: float = 0.0,
     refinement: dict | None = None,
 ) -> tuple[Mesh, dict[str, jax.Array], dict[str, jax.Array]]:
     if refinement and leading_chamfer_along_fault > 0.0:
@@ -516,6 +523,31 @@ def create_structured_quad_block(
         mapped = np.asarray(coords, dtype=np.float64).copy()
         mapped[:, 0] = x0 + (mapped[:, 0] - x0) * (1.0 - recess / lx)
         coords = jnp.asarray(mapped, dtype=dtype)
+    if (fault_cut_along == 0.0) != (fault_cut_depth == 0.0):
+        raise ValueError("Fault cut length and depth must be enabled together.")
+    if fault_cut_along != 0.0:
+        if chamfer_length > 0.0 or leading_fillet_radius > 0.0 or loading_fillet_radius > 0.0:
+            raise ValueError("Fault cuts are not combined with a chamfer or fillets.")
+        x0, y0 = spec.origin
+        lx, ly = spec.dimensions
+        along, depth = float(fault_cut_along), float(fault_cut_depth)
+        if along < 0.0 or depth < 0.0 or 2.0 * along >= ly or depth >= lx:
+            raise ValueError("Fault cuts must fit inside the block.")
+        lo, hi = y0 + along, y0 + ly - along
+        mapped = np.asarray(coords, dtype=np.float64).copy()
+        y = mapped[:, 1]
+        for end in (lo, hi):
+            if not np.any(np.isclose(y, end, atol=1.0e-9, rtol=0.0)):
+                raise ValueError("The fault ends left by the cuts must coincide with a mesh row.")
+        recess = depth * (np.clip((lo - y) / along, 0.0, 1.0) + np.clip((y - hi) / along, 0.0, 1.0))
+        mapped[:, 0] = x0 + (mapped[:, 0] - x0) * (1.0 - recess / lx)
+        coords = jnp.asarray(mapped, dtype=dtype)
+        # Keep only the uncut face in the contact surface (and in its nodal weights).
+        name = f"{spec.name}-front"
+        front = np.asarray(boundary_nodes[name], dtype=np.int32)
+        front = front[(y[front] >= lo - 1.0e-9) & (y[front] <= hi + 1.0e-9)]
+        boundary_nodes[name] = jnp.asarray(front, dtype=jnp.int32)
+        boundary_segments[name] = jnp.stack([boundary_nodes[name][:-1], boundary_nodes[name][1:]], axis=-1)
     return Mesh(coords=coords, elements=elements), boundary_nodes, boundary_segments
 
 
@@ -789,6 +821,8 @@ def build_block_model(
     leading_chamfer_perpendicular: float = 0.0,
     leading_fillet_radius: float = 0.0,
     loading_fillet_radius: float = 0.0,
+    fault_cut_along: float = 0.0,
+    fault_cut_depth: float = 0.0,
     refinement: dict | None = None,
     thickness_mesh_size: float | None = None,
 ) -> BlockModel:
@@ -801,6 +835,8 @@ def build_block_model(
                 leading_chamfer_perpendicular=leading_chamfer_perpendicular,
                 leading_fillet_radius=leading_fillet_radius,
                 loading_fillet_radius=loading_fillet_radius,
+                fault_cut_along=fault_cut_along,
+                fault_cut_depth=fault_cut_depth,
                 refinement=refinement,
             )
         )
@@ -814,13 +850,16 @@ def build_block_model(
         if element_type not in {"tri3", "quad4"}:
             raise ValueError(f"Unsupported 2-D element type: {element_type}")
         if element_type == "tri3" and (leading_chamfer_along_fault or leading_chamfer_perpendicular
-                                       or leading_fillet_radius or loading_fillet_radius or refinement):
+                                       or leading_fillet_radius or loading_fillet_radius or fault_cut_along
+                                       or refinement):
             raise ValueError("Chamfered, filleted or refined geometry requires quad4 elements.")
         mesh_factory = create_structured_quad_block if element_type == "quad4" else create_structured_tri_block
         mesh_kwargs = ({"leading_chamfer_along_fault": leading_chamfer_along_fault,
                         "leading_chamfer_perpendicular": leading_chamfer_perpendicular,
                         "leading_fillet_radius": leading_fillet_radius,
                         "loading_fillet_radius": loading_fillet_radius,
+                        "fault_cut_along": fault_cut_along,
+                        "fault_cut_depth": fault_cut_depth,
                         "refinement": refinement}
                        if element_type == "quad4" else {})
         mesh, boundary_nodes, boundary_segments = mesh_factory(
@@ -1424,6 +1463,9 @@ def build_case_model(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
         origin=(case.moving.origin[0], case.moving.origin[1] - extension),
         dimensions=(case.moving.dimensions[0], case.moving.dimensions[1] + extension),
     )
+    cut_along = float(config.moving_fault_cut_along)
+    if cut_along > 0.0 and extension > 0.0:
+        raise ValueError("Fault cuts cannot be combined with a moving-block extension.")
     refinement = None
     grading = config.benchmark_mesh_grading
     if grading is not None:
@@ -1443,7 +1485,8 @@ def build_case_model(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
             raise ValueError("Fault-end refinement is not combined with a moving-block extension.")
         (mx0, my0), (mlx, mly) = case.moving.origin, case.moving.dimensions
         refinement = {"size": fine, "growth": growth,
-                      "x_points": [mx0 + mlx], "y_points": [my0, my0 + mly]}
+                      "x_points": [mx0 + mlx],
+                      "y_points": [my0 + cut_along, my0 + mly - cut_along]}
     moving = build_block_model(
         extended_spec,
         config.mesh_size,
@@ -1460,6 +1503,8 @@ def build_case_model(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
         ),
         leading_fillet_radius=float(config.moving_leading_fault_fillet_radius),
         loading_fillet_radius=float(config.moving_loading_fault_fillet_radius),
+        fault_cut_along=cut_along,
+        fault_cut_depth=float(config.moving_fault_cut_depth),
         refinement=refinement,
         thickness_mesh_size=config.thickness_mesh_size,
     )
@@ -2443,6 +2488,8 @@ def build_case_model(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
         "shear_loading_face_width": shear_loading_face_width,
         "moving_leading_fault_fillet_radius": float(config.moving_leading_fault_fillet_radius),
         "moving_loading_fault_fillet_radius": float(config.moving_loading_fault_fillet_radius),
+        "moving_fault_cut_along": cut_along,
+        "moving_fault_cut_depth": float(config.moving_fault_cut_depth),
         "fault_end_refinement_size": (None if config.fault_end_refinement_size is None
                                       else float(config.fault_end_refinement_size)),
         "fault_end_refinement_growth": float(config.fault_end_refinement_growth),
@@ -5103,6 +5150,8 @@ def run_simulation_dumped(
             h5.attrs["shear_loading_face_gap"] = model["shear_loading_face_gap"]
             h5.attrs["shear_loading_face_width"] = model["shear_loading_face_width"]
             h5.attrs["moving_loading_fault_fillet_radius"] = model["moving_loading_fault_fillet_radius"]
+            h5.attrs["moving_fault_cut_along"] = model["moving_fault_cut_along"]
+            h5.attrs["moving_fault_cut_depth"] = model["moving_fault_cut_depth"]
             h5.attrs["fault_end_refinement_size"] = float(model["fault_end_refinement_size"] or 0.0)
             h5.attrs["fault_end_refinement_growth"] = model["fault_end_refinement_growth"]
             h5.attrs["moving_leading_chamfer_along_fault"] = model[
