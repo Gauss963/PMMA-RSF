@@ -3479,6 +3479,31 @@ def run_simulation(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
     return {"summary": summary, "history": history, "columns": column_names}
 
 
+def regular_chunk_lengths(lengths: np.ndarray) -> set[int]:
+    """The two most frequent chunk lengths (an even output interval gives n and n + 1)."""
+    values, counts = np.unique(np.asarray(lengths, dtype=np.int64), return_counts=True)
+    return set(values[np.argsort(-counts, kind="stable")[:2]].tolist())
+
+
+def chunk_pieces(length: int, regular_lengths: set[int]) -> list[int]:
+    """Split an irregular chunk into powers of four.
+
+    Every distinct length compiles its own program, which keeps a copy of the mesh arrays on
+    the device (154 MB at h = 0.5 mm). Bulk frames cut the interface interval at arbitrary
+    steps, so whole chunks would fill the GPU with tens to hundreds of such copies.
+    """
+    if length in regular_lengths:
+        return [length]
+    pieces = []
+    size = 4 ** max(0, (int(length).bit_length() - 1) // 2)
+    while length > 0:
+        while size > length:
+            size //= 4
+        pieces.append(size)
+        length -= size
+    return pieces
+
+
 def run_simulation_dumped(
     case: LegacyCase,
     config: RunConfig,
@@ -5644,30 +5669,37 @@ def run_simulation_dumped(
                 else bulk_stops
             )
             simulation_stops = simulation_stops[simulation_stops > prev_stop]
+            regular_lengths = regular_chunk_lengths(
+                np.diff(np.concatenate(([prev_stop], simulation_stops)))
+            )
             bulk_stop_set = set(np.asarray(bulk_stops, dtype=np.int64).tolist())
             interface_stop_set = set(
                 np.asarray(interface_stops, dtype=np.int64).tolist()
             )
             for stop in simulation_stops:
                 stop = int(stop)
-                chunk = jnp.asarray(schedule_np[prev_stop:stop], dtype=dtype)
-                timed_chunk = (phase_label, stop - prev_stop) in chunk_runners
+                pieces = chunk_pieces(stop - prev_stop, regular_lengths)
+                timed_chunk = all((phase_label, size) in chunk_runners for size in pieces)
                 chunk_started = time.monotonic()
-                carry, outputs = advance_chunk(
-                    carry,
-                    chunk,
-                    zero_dofs,
-                    prescribed_dofs,
-                    phase_label,
-                )
-                if probe_writer is not None and phase_id == 2:
-                    rows, probes, states = jax.device_get(outputs)
-                    # Do not use the float32 accumulated carry time as a clock.
-                    rows = np.array(rows, copy=True)
-                    rows[:, 0] = (model["pressure_steps"] + np.arange(prev_stop + 1, stop + 1)) * dt
-                    probe_writer.append(prev_stop, rows, probes, states)
-                    row = rows[-1]
-                else:
+                start = prev_stop
+                for size in pieces:
+                    end = start + size
+                    carry, outputs = advance_chunk(
+                        carry,
+                        jnp.asarray(schedule_np[start:end], dtype=dtype),
+                        zero_dofs,
+                        prescribed_dofs,
+                        phase_label,
+                    )
+                    if probe_writer is not None and phase_id == 2:
+                        rows, probes, states = jax.device_get(outputs)
+                        # Do not use the float32 accumulated carry time as a clock.
+                        rows = np.array(rows, copy=True)
+                        rows[:, 0] = (model["pressure_steps"] + np.arange(start + 1, end + 1)) * dt
+                        probe_writer.append(start, rows, probes, states)
+                        row = rows[-1]
+                    start = end
+                if probe_writer is None or phase_id != 2:
                     row = np.asarray(outputs[-1])
                 if separate_interface_output and stop in interface_stop_set:
                     save_high_rate_interface(

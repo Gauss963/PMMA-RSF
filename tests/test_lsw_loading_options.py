@@ -433,3 +433,67 @@ def test_benchmark_mode_runs_cases_without_a_timestep_override(tmp_path):
         capture_output=True, text=True, cwd=root)
     assert result.returncode == 0, result.stderr
     assert (tmp_path / "run/data/simulation.h5").exists()
+
+
+def test_static_sliding_coupling_low_rank_solve_matches_full_matrix():
+    import scipy.sparse as sps
+    import scipy.sparse.linalg as spla
+    from tatva.pmma.static_normal import _linear_solve, _woodbury_solve
+
+    rng = np.random.default_rng(0)
+    half = sps.random(60, 60, density=0.1, random_state=1)
+    matrix = sps.csc_matrix(half @ half.T + sps.eye(60))
+    rows = sps.csc_matrix(rng.normal(size=(60, 3)))
+    columns = sps.csc_matrix(rng.normal(size=(60, 3)))
+    rhs = rng.normal(size=60)
+    expected = np.linalg.solve((matrix + rows @ columns.T).toarray(), rhs)
+    solve = spla.factorized(matrix)
+    assert _linear_solve(matrix, rhs, rows, columns) == pytest.approx(expected, rel=1e-9)
+    assert _woodbury_solve(solve, rhs, rows, columns) == pytest.approx(expected, rel=1e-9)
+    assert _woodbury_solve(solve, rhs, rows[:, :0], columns[:, :0]) == pytest.approx(solve(rhs))
+
+
+def test_irregular_chunks_use_few_programs():
+    from tatva.pmma.dynamics import chunk_pieces, regular_chunk_lengths
+
+    regular = regular_chunk_lengths([444] * 50 + [443] * 30 + [17, 426, 200, 244])
+    assert regular == {443, 444}
+    lengths = range(1, 600)
+    assert all(sum(chunk_pieces(n, regular)) == n for n in lengths)
+    assert {size for n in lengths for size in chunk_pieces(n, regular)} == {1, 4, 16, 64, 256, 443, 444}
+
+
+def test_chunk_splitting_does_not_change_the_result(tmp_path, monkeypatch):
+    from tatva.pmma import dynamics
+
+    case, cfg, _, _ = load_lsw_case(SOURCE)
+    cfg = _static_spring_cfg(cfg)
+    frames = dict(frames_per_phase=5, shear_frames_per_phase=7, interface_frames_per_phase=11,
+                  shear_interface_frames_per_phase=17)
+    split = run_simulation_dumped(case, cfg, tmp_path / "split.h5", **frames)
+    monkeypatch.setattr(dynamics, "chunk_pieces", lambda length, regular: [length])
+    whole = run_simulation_dumped(case, cfg, tmp_path / "whole.h5", **frames)
+    np.testing.assert_allclose(split["history"], whole["history"], rtol=1e-12, atol=1e-14)
+    with h5py.File(tmp_path / "split.h5") as a, h5py.File(tmp_path / "whole.h5") as b:
+        assert a.attrs["saved_interface_frames"] == b.attrs["saved_interface_frames"]
+        for name in a["final_state"]:
+            scale = np.abs(b["final_state"][name][:]).max()
+            np.testing.assert_allclose(a["final_state"][name][:], b["final_state"][name][:],
+                                       atol=1e-10 * scale, rtol=0)
+
+
+def test_static_normal_cholmod_matches_superlu(monkeypatch):
+    pytest.importorskip("sksparse.cholmod")
+    from tatva.pmma.static_normal import solve_static_normal_phase
+
+    case, cfg, _, _ = load_lsw_case(SOURCE)
+    case = replace(case, friction=replace(case.friction, mu_s=0.12, mu_k=0.1))
+    cfg = _static_spring_cfg(cfg)
+    model = build_case_model(case, cfg)
+    expected = solve_static_normal_phase(model, cfg)
+    assert expected["sliding_nodes"] > 0  # exercises the low-rank sliding term
+    monkeypatch.setenv("PMMA_STATIC_LINEAR_SOLVER", "cholmod")
+    state = solve_static_normal_phase(model, cfg)
+    assert state["sliding_nodes"] == expected["sliding_nodes"]
+    assert state["relative_residual"] < 1e-9
+    np.testing.assert_allclose(state["u"], expected["u"], rtol=0, atol=1e-9 * np.abs(expected["u"]).max())

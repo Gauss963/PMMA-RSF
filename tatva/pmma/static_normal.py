@@ -56,14 +56,19 @@ def _block_stiffness(block, material, dimension: int = 2) -> sps.csr_matrix:
     return sps.csr_matrix(matrix)
 
 
-def _linear_solve(matrix, rhs):
-    """Direct solve; SuperLU by default, CHOLMOD on request for large symmetric systems.
+def _linear_solve(matrix, rhs, sliding_rows=None, sliding_columns=None):
+    """Solve (matrix + sliding_rows @ sliding_columns.T) x = rhs directly.
 
-    SciPy's SuperLU uses 32-bit indices and fails beyond a few million dofs, so
-    PMMA_STATIC_LINEAR_SOLVER=cholmod selects a 64-bit supernodal Cholesky. It is
-    valid only while no pair slides (the sliding coupling is non-symmetric).
+    ``matrix`` is symmetric; the Coulomb coupling of sliding pairs is the (sparse, one column
+    per pair) low-rank term. SuperLU is the default. It uses 32-bit indices and an unsymmetric
+    factorisation, which runs out of memory at a few million dofs (h = 0.25 mm, 5.8 M dofs, on a
+    30 GB node), so PMMA_STATIC_LINEAR_SOLVER=cholmod selects a 64-bit supernodal Cholesky with
+    the low-rank term added by the Woodbury identity.
     """
+    coupled = sliding_rows is not None and sliding_rows.shape[1] > 0
     if os.environ.get("PMMA_STATIC_LINEAR_SOLVER", "superlu") != "cholmod":
+        if coupled:
+            matrix = (matrix + sliding_rows @ sliding_columns.T).tocsc()
         return spla.spsolve(matrix, rhs)
     asymmetry = abs(matrix - matrix.T).max()
     if asymmetry > 1.0e-12 * abs(matrix).max():
@@ -72,7 +77,18 @@ def _linear_solve(matrix, rhs):
     matrix = sps.csc_matrix(matrix)
     matrix.indices = matrix.indices.astype(np.int64)
     matrix.indptr = matrix.indptr.astype(np.int64)
-    return cho_factor(matrix).solve(rhs)
+    return _woodbury_solve(cho_factor(matrix).solve, rhs, sliding_rows, sliding_columns)
+
+
+def _woodbury_solve(solve, rhs, rows, columns):
+    """Solve (A + rows @ columns.T) x = rhs given ``solve`` for A."""
+    x = solve(rhs)
+    if rows is None or rows.shape[1] == 0:
+        return x
+    response = np.column_stack([solve(rows[:, [j]].toarray().ravel())
+                                for j in range(rows.shape[1])])
+    small = np.eye(rows.shape[1]) + columns.T @ response
+    return x - response @ np.linalg.solve(small, columns.T @ x)
 
 
 def solve_static_normal_phase(model: dict[str, Any], config, *, max_iterations: int = 100,
@@ -166,8 +182,15 @@ def solve_static_normal_phase(model: dict[str, Any], config, *, max_iterations: 
             add(a, b, s * tangential)
         # Sliding: tau = direction * mu_s * kn * overlap, a non-symmetric coupling.
         slide = weights * mu_s * kn * direction * (in_contact & sliding)
-        for a, b, s in ((my, mx, 1), (my, sx, -1), (sy, mx, -1), (sy, sx, 1)):
-            add(a, b, s * slide)
+        pairs = np.flatnonzero(slide)
+        count = np.arange(pairs.size)
+        ones = np.ones(pairs.size)
+        slide_rows = sps.csr_matrix(
+            (np.concatenate((slide[pairs], -slide[pairs])),
+             (np.concatenate((my[pairs], sy[pairs])), np.tile(count, 2))), shape=(total, pairs.size))
+        slide_columns = sps.csr_matrix(
+            (np.concatenate((ones, -ones)),
+             (np.concatenate((mx[pairs], sx[pairs])), np.tile(count, 2))), shape=(total, pairs.size))
         contact = sps.csr_matrix((np.concatenate(v), (np.concatenate(r), np.concatenate(c))),
                                  shape=(total, total))
         matrix = (reduced_elastic + transform.T @ contact @ transform).tocsc()
@@ -185,7 +208,8 @@ def solve_static_normal_phase(model: dict[str, Any], config, *, max_iterations: 
         np.add.at(rhs, sy, -slide * gap)
         np.add.at(rhs, my, tangential * stuck_offset)   # stuck: tau = kt (tangent - stuck_offset)
         np.add.at(rhs, sy, -tangential * stuck_offset)
-        q = _linear_solve(matrix, transform.T @ rhs)
+        q = _linear_solve(matrix, transform.T @ rhs, (transform.T @ slide_rows).tocsc(),
+                          (transform.T @ slide_columns).tocsc())
         u = transform @ q
         overlap = u[mx] - u[sx] - gap
         tangent = u[my] - u[sy]
@@ -206,7 +230,7 @@ def solve_static_normal_phase(model: dict[str, Any], config, *, max_iterations: 
     sigma = np.where(in_contact, sigma, 0.0)  # open pairs carry no traction
     tau = np.where(sliding, direction * mu_s * sigma, kt * (tangent - stuck_offset)) * in_contact
     plastic = np.where(sliding, tangent - tau / kt, stuck_offset)
-    residual = stiffness @ u + contact @ u - rhs
+    residual = stiffness @ u + contact @ u + slide_rows @ (slide_columns.T @ u) - rhs
     if rigid_face:
         residual[face] += spring * u[face[0]] / face.size
     free_residual = transform.T @ residual
