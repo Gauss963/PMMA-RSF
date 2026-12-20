@@ -10,6 +10,9 @@ at the same on-fault sigma_n differs by the moving block only. What has to follo
     (the cut leaves a 180 mm loaded face; its edge is 20 mm from the fault, beyond the 4 mm platen gap);
   - event-1 ramp x RAMP_SCALE (lower failure load); end refinement and loading stop at the new ends
     (the stop again leaves out the last 20 mm);
+  - the platen stops once STOP_COVERAGE of y = 100-380 mm has slipped D_c, not all of it: a 4 mm pilot
+    arrests near y = 290-330 mm, before the far end (high sigma_n, low tau there). Waiting for 100% would
+    keep loading an unhealed, already weakened fault; now such a partial rupture ends the event too;
   - gauges B1, T2-T6 at y = 150, 190, 230, 270, 310, 350 mm.
 Usage: make_short_fault_cases.py [OUTDIR]
 """
@@ -24,6 +27,7 @@ SIGMAS = (2, 3, 4, 6, 7, 8)          # on-fault sigma_n, MPa
 CUT_ALONG, CUT_DEPTH = 100.0, 20.0   # mm
 AREA_RATIO = (500.0 - 2 * CUT_ALONG) / 500.0
 RAMP_SCALE = 0.5
+STOP_COVERAGE = 0.5
 GAUGES_Y = (150.0, 190.0, 230.0, 270.0, 310.0, 350.0)
 
 
@@ -47,6 +51,7 @@ def convert(text, sigma):
         sub("shear_displacement_s_override", f"{ramp * RAMP_SCALE:.4f} # {RAMP_SCALE} x the full-fault ramp")
     sub("shear_loading_stop_min_y", f"{CUT_ALONG}")
     sub("shear_loading_stop_max_y", f"{500.0 - CUT_ALONG - 20.0}")
+    sub("shear_loading_stop_coverage_fraction", f"{STOP_COVERAGE} # partial ruptures count as events")
     sub("gauge_boxes", f"[{boxes}]")
     body = text[text.index("[case]"):]
     return (f"# Short fault (300 mm, both corners cut 100 x 20 mm), {sigma} MPa on the fault, 20 mm/s.\n"

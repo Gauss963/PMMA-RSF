@@ -60,7 +60,7 @@ tau_k_full_fraction_override = 1.0
 lock_shear_edge_during_normal = false
 relax_tangential_contact_during_normal = false
 stop_shear_loading_on_rupture = true
-shear_loading_stop_coverage_fraction = 1.0
+shear_loading_stop_coverage_fraction = 0.5 # partial ruptures count as events
 shear_loading_stop_min_y = 100.0
 shear_loading_stop_max_y = 380.0
 
