@@ -129,6 +129,12 @@ class RunConfig:
     # mu_k + h (mu_s - mu_k) and full weakening needs h * D_c more slip, i.e. the slip
     # memory restarts at (1 - h) D_c instead of 0. h = 1 is full healing.
     healing_fraction: float = 1.0
+    # Stiffness-proportional (Kelvin-Voigt) damping of the blocks: internal force
+    # K (u + beta v), beta in seconds (0 = off, the historical undamped blocks). The
+    # damping ratio beta * omega / 2 grows with frequency, so a few ns stop the
+    # grid-scale growth of Coulomb sliding and leave the rupture alone. Contact and
+    # platen springs are not damped, and stored stresses stay elastic (from strain).
+    stiffness_damping_time: float = 0.0
     # "dynamic": explicit normal ramp from rest (historical). "static": start from the
     # static end-of-normal-loading equilibrium (tatva.pmma.static_normal), so the
     # normal phase is only an explicit hold at full load (normal_ramp_time = 0).
@@ -1902,6 +1908,15 @@ def build_case_model(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
     hmin = min(mesh_min_edge_length(moving.mesh), mesh_min_edge_length(stationary.mesh))
     cp = max(moving_material.cp, stationary_material.cp)
     dt_bulk = config.cfl * hmin / cp
+    stiffness_damping_time = float(config.stiffness_damping_time)
+    if not math.isfinite(stiffness_damping_time) or stiffness_damping_time < 0.0:
+        raise ValueError("stiffness_damping_time must be finite and non-negative.")
+    if stiffness_damping_time > 0.0:
+        # The damping force uses the half-step-old velocity, which lowers the limit to
+        # (2 / omega) (sqrt(1 + zeta^2) - zeta), zeta = beta omega / 2, at the highest
+        # element frequency (upper bound 2 sqrt(dimension) cp / h).
+        zeta = stiffness_damping_time * math.sqrt(dimension) * cp / hmin
+        dt_bulk *= math.sqrt(1.0 + zeta**2) - zeta
     # Smallest mass over the free dofs. A boolean mask, not jnp.setdiff1d, whose
     # broadcast comparison needs total_dofs x fixed_dofs bytes (~100 GB for a 2-D
     # 25 m TPV205 model, ~200 GB for TPV5 at 250 m); the minimum is the same number.
@@ -2634,6 +2649,7 @@ def build_case_model(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
         "shear_spring_rigid_face": shear_spring_rigid_face,
         "reset_slip_weakening_at_shear_start": reset_slip_weakening_at_shear_start,
         "healing_fraction": healing_fraction,
+        "stiffness_damping_time": stiffness_damping_time,
         "normal_phase_mode": normal_phase_mode,
         "restart_state": restart_state,
         "stop_shear_loading_on_rupture": bool(
@@ -2992,6 +3008,8 @@ def run_simulation(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
 
     if model.get("normal_phase_mode", "dynamic") != "dynamic":
         raise NotImplementedError("normal_phase_mode='static' is implemented only in run_simulation_dumped.")
+    if model["stiffness_damping_time"] > 0.0:
+        raise NotImplementedError("stiffness_damping_time is implemented only in run_simulation_dumped.")
     u0 = jnp.zeros(total_dofs, dtype=dtype)
     v0 = jnp.zeros(total_dofs, dtype=dtype)
     plastic0 = jnp.zeros(master_nodes.shape[0], dtype=dtype)
@@ -3342,6 +3360,7 @@ def run_simulation(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
         "shear_spring_rigid_face": model["shear_spring_rigid_face"],
         "reset_slip_weakening_at_shear_start": model["reset_slip_weakening_at_shear_start"],
         "healing_fraction": model["healing_fraction"],
+        "stiffness_damping_time": model["stiffness_damping_time"],
         "normal_phase_mode": model["normal_phase_mode"],
         "stop_shear_loading_on_rupture": model[
             "stop_shear_loading_on_rupture"
@@ -3775,6 +3794,7 @@ def run_simulation_dumped(
         return total, extension_energy
 
     elastic_energy_and_force = make_allreduced_value_and_grad(elastic_energy_with_extension, mpi_context)
+    stiffness_damping_time = model["stiffness_damping_time"]
 
     total_interface_length = jnp.sum(interface_weights)
     moving_iface_x = dimension * master_nodes
@@ -4121,7 +4141,16 @@ def run_simulation_dumped(
         zero_dofs: jax.Array,
         prescribed_dofs: jax.Array,
     ) -> tuple[jax.Array, dict[str, jax.Array]]:
-        (elastic_energy, extension_energy), elastic_force = elastic_energy_and_force(u_flat)
+        if stiffness_damping_time > 0.0:
+            # The blocks are linear: one evaluation at u + beta v gives K u + beta K v.
+            damping_offset = stiffness_damping_time * v_flat
+            (elastic_energy, extension_energy), elastic_force = elastic_energy_and_force(
+                u_flat + damping_offset
+            )
+            # Back to the energy of u alone (to second order in beta v).
+            elastic_energy = elastic_energy - jnp.dot(elastic_force, damping_offset)
+        else:
+            (elastic_energy, extension_energy), elastic_force = elastic_energy_and_force(u_flat)
         contact_force, plastic_new, cum_new, contact_diag = contact_response(
             u_flat,
             v_flat,
@@ -5092,6 +5121,7 @@ def run_simulation_dumped(
             )
             h5.attrs["normal_phase_mode"] = model["normal_phase_mode"]
             h5.attrs["healing_fraction"] = model["healing_fraction"]
+            h5.attrs["stiffness_damping_time"] = model["stiffness_damping_time"]
             if model["restart_state"] is not None:
                 h5.attrs["restart_from_file"] = model["restart_state"]["source"]
                 h5.attrs["restart_actuator_displacement"] = model["restart_state"]["actuator"]
@@ -6003,6 +6033,7 @@ def run_simulation_dumped(
         "shear_spring_rigid_face": model["shear_spring_rigid_face"],
         "reset_slip_weakening_at_shear_start": model["reset_slip_weakening_at_shear_start"],
         "healing_fraction": model["healing_fraction"],
+        "stiffness_damping_time": model["stiffness_damping_time"],
         "normal_phase_mode": model["normal_phase_mode"],
         "stop_shear_loading_on_rupture": model[
             "stop_shear_loading_on_rupture"

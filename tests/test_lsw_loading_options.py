@@ -4,6 +4,7 @@ from pathlib import Path
 import h5py
 import numpy as np
 import pytest
+import scipy.sparse as sps
 
 from tatva.pmma.dynamics import build_case_model, run_simulation_dumped
 from tatva.pmma.lsw import load_lsw_case
@@ -497,3 +498,87 @@ def test_static_normal_cholmod_matches_superlu(monkeypatch):
     assert state["sliding_nodes"] == expected["sliding_nodes"]
     assert state["relative_residual"] < 1e-9
     np.testing.assert_allclose(state["u"], expected["u"], rtol=0, atol=1e-9 * np.abs(expected["u"]).max())
+
+
+def _damped_cfg(cfg, beta, **changes):
+    return _static_spring_cfg(cfg, stiffness_damping_time=beta, **changes)
+
+
+def test_stiffness_damping_defaults_off_and_is_validated():
+    case, cfg, _, _ = load_lsw_case(SOURCE)
+    assert cfg.stiffness_damping_time == 0.0
+    for bad in (-1e-9, float("nan")):
+        with pytest.raises(ValueError, match="stiffness_damping_time"):
+            build_case_model(case, _damped_cfg(cfg, bad))
+    undamped = build_case_model(case, _damped_cfg(cfg, 0.0, time_step_override=None, contact_safety_factor=2.0))
+    # beta far above the element period: the bulk limit shrinks instead of the run blowing up.
+    strong = build_case_model(case, _damped_cfg(cfg, 1e-4, time_step_override=None, contact_safety_factor=2.0))
+    assert strong["dt"] < 0.2 * undamped["dt"]
+
+
+def _reference_run(model, cfg, beta):
+    """Central difference of M a = f - K (u + beta v) - contact with a stuck, closed fault,
+    from the assembled stiffness: shares no force or damping code with the simulation."""
+    from tatva.pmma.static_normal import _block_stiffness, solve_static_normal_phase
+
+    k = sps.block_diag([_block_stiffness(model["moving"], model["moving_material"]),
+                        _block_stiffness(model["stationary"], model["stationary_material"])]).tocsr()
+    m, dt = np.asarray(model["mass_flat"]), float(model["dt"])
+    offset = 2 * model["moving"].n_nodes
+    a, b = 2 * np.asarray(model["master_nodes"]), offset + 2 * np.asarray(model["slave_nodes"])
+    w, kn = np.asarray(model["interface_weights"]), float(model["penalty_n"])
+    kt = np.asarray(model["penalty_t"])
+    face, fixed = np.asarray(model["moving_shear_loading_dofs"]), np.asarray(model["fixed_dofs"])
+    unit, spring = np.asarray(model["force_shear_unit"]), float(model["shear_loading_stiffness"])
+    state = solve_static_normal_phase(model, cfg)
+    assert state["sliding_nodes"] == 0 and state["open_nodes"] == 0
+    plastic, u, v = state["plastic_slip"], state["u"].copy(), np.zeros(m.size)
+
+    def acceleration(u, v, actuator):
+        f = np.asarray(model["force_normal"]) - k @ (u + beta * v)
+        f += unit * spring * max(actuator - u[face].mean(), 0.0)
+        normal, shear = w * kn * (u[a] - u[b]), w * kt * (u[a + 1] - u[b + 1] - plastic)
+        for dofs, force in ((a, normal), (a + 1, shear)):
+            np.add.at(f, dofs, -force)
+        for dofs, force in ((b, normal), (b + 1, shear)):
+            np.add.at(f, dofs, force)
+        acc = f / m
+        acc[face] = f[face].sum() / m[face].sum()
+        acc[fixed] = 0.0
+        return acc
+
+    schedule = np.concatenate([np.asarray(model["shear_displacement_pressure"]),
+                               np.asarray(model["shear_displacement_shear"])])
+    v = 0.5 * dt * acceleration(u, v, schedule[0])
+    for actuator in schedule:
+        u = u + dt * v
+        v = v + dt * acceleration(u, v, actuator)
+    return u, v
+
+
+@pytest.fixture
+def x64():
+    import jax
+
+    before = jax.config.read("jax_enable_x64")
+    jax.config.update("jax_enable_x64", True)
+    yield
+    jax.config.update("jax_enable_x64", before)
+
+
+def test_stiffness_damping_matches_a_reference_integration(tmp_path, x64):
+    case, cfg, _, _ = load_lsw_case(SOURCE)
+    case = replace(case, friction=replace(case.friction, mu_s=50.0, mu_k=40.0))  # never slides
+    finals = {}
+    for beta in (0.0, 3e-7):  # zeta ~ 0.1 at the 20 mm element frequency
+        run_cfg = _damped_cfg(cfg, beta, dtype="float64", shear_displacement_s_override=0.05)
+        path = tmp_path / f"beta{beta}.h5"
+        run_simulation_dumped(case, run_cfg, path, frames_per_phase=4, shear_frames_per_phase=4)
+        with h5py.File(path) as h5:
+            assert h5.attrs["stiffness_damping_time"] == beta
+            finals[beta] = h5["final_state/u"][:], h5["final_state/v_half"][:]
+        for got, expected in zip(finals[beta], _reference_run(build_case_model(case, run_cfg), run_cfg, beta)):
+            np.testing.assert_allclose(got, expected, rtol=0, atol=1e-10 * np.abs(expected).max())
+    # The damping must matter here, otherwise the comparison proves nothing.
+    change = np.abs(finals[3e-7][1] - finals[0.0][1]).max() / np.abs(finals[0.0][1]).max()
+    assert change > 1e-3
