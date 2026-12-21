@@ -391,3 +391,58 @@
 - 模型有「Dc 之後還繼續下降」：10 → 60 µm 約 0.245 → 0.23（250 mm）、0.255 → 0.24（325 mm），全部來自斷層上局部 σn 下降（0.92 → 0.87、0.965 → 0.92）；LSW 係數本身在 μk 平坦。事件前局部 σn 已低於外加 3–8%，所以 Dc 後就低於 μk。
 - 實驗（T0242 rosette 2）10 → 50 µm 約下降 0.06–0.08，模型約 0.015–0.02（約 1/4）。各 σn 正規化後幾乎相同。
 - 待 kt10（TS0434–TS0439）完成後重跑。
+
+## 時序、整體卸載、overshoot（E/h，ev5，12/16）
+- 腳本 `runs/analysis-scripts/timing_overshoot.py`、`plot_timing_overshoot.py`；圖 `docs/timing_overshoot_Eh_TS0405ev5.png`。
+- 實驗 T0242：前緣到 leading edge 時 rosette slip 9.3–10 µm、μ 0.37–0.38（Dc 9.32 µm 即以此時刻定義）；之後到 pulse end（再約 0.15 ms）slip 36–56 µm、μ 0.30–0.32。
+- 模型（σn 2/6/8 正規化後相同）：前緣到 leading end（核化後 315 µs）時 gauge slip 已 62–79 µm、μ 0.24–0.25（≤ μk）；Dc 後的小幅下降發生在到達 leading end 之前（局部 σn 下降）。滑移速率約實驗 5–8 倍，pulse end slip 100–170 µm。
+- 整體卸載：load reaction 核化後約 45 µs 開始降，前緣到 leading end 時仍 0.9×峰值，0.3–0.7 ms 間降到約 0.5，之後無阻尼振盪（週期約 0.9 ms，0.45–0.66）。gauge τ/σn 在 0.6–0.8 ms（leading end 後 0.3–0.5 ms）再下降到約 0.2。
+- Overshoot：gauge τ 事件後停在約 0.19–0.21 σn（低於 μk 0.265），load overshoot ratio 0.20–0.25（實驗 0.086–0.12），gauge 0.43–0.56（實驗 0.15–0.27）；開始時間約 0.6–0.7 ms（實驗 onset 0.84 ms），但模型無阻尼、不回升，最低點時間（0.8–9 ms）只是振盪波谷，不能和實驗 3.6–4.0 ms 直接比。
+
+## zinfandel run 整理到 runs/TSxxxx（12/16）
+- `runs/zinfandel/TSxxxx` 搬到 `runs/TSxxxx`（同磁碟 mv）；sync log 改為 `runs/zinfandel-sync.log`。`scripts/zinfandel_sync.sh`（c24d17f）LOCAL 預設改為 `runs/`，ssh 加 ServerAliveInterval（12/16 一次 sha256 ssh 卡住約 50 分鐘）。
+- 每個 run 資料夾比照 `Experiment/data/T0245`：`ev1`–`ev8`（data/simulation.h5、arrivals.npz、input、logs、stats、status.json）+ `evN.toml`；`analysis/`（case、events、gauges CSV；rupture_speed、local_friction、overshoot、timing 的 png/pdf）；`tsxxxx_figures.ipynb`。
+- 共用模組 `runs/analysis-scripts/ts_run.py`（只讀有 `.verified` 的事件）；notebook 由 `make_run_notebook.py` 產生，`--run` 直接執行 code cell 寫出 analysis/。仍在跑的 run 之後要重跑：`python runs/analysis-scripts/make_run_notebook.py --run runs/TSxxxx`。
+
+## kt10 結果與網格加密（12/18）
+- kt10 基準（TS0434–TS0439，σn 2/3/4/6/7/8）：固定點 0.88–0.89 Cs，Δu 0.104/0.145/0.186/0.273/0.319/0.357 mm，與 E/h 版差 < 1%。全部加載端起裂。
+- TS0440（mu，σn 2.78，0.415/0.288）ev2 0.96 Cs、ev3 0.89 Cs → 實驗 μ 在低 σn 目前沒有變慢（仍在跑）。
+- 記憶體：本機 CPU benchmark（sn8，3000 步）峰值 RSS h = 1 → 4.07 GB、h = 0.5 → 9.27 GB（×2.28，節點 ×3.95）。V100 1 mm 峰值 10.4–10.8 GB → h = 0.5 估約 25 GB；h = 0.4 估約 35 GB（可能超過）。
+- `scripts/make_mesh_cases.py`（mesh_size → h，kn、kt ∝ 1/h，端點細化 h/2）；V100 實測 `slurm/PMMA-LSW-zinfandel-gpu-meshbench.slurm`：job 59073（h = 1、0.5、0.4、0.33、0.25，20000 步）排隊中，`scontrol top` 無權限。
+- 送出 h = 0.5（d20b08c，`cases/mesh_h0.5`，kt10、R4 端點細化 0.25、20 mm/s、6 次事件、MIN_FREE_GB 25，各兩個連續 job）：TS0451 σn 2（59074 → 59075）、TS0452 σn 6（59076 → 59077）、TS0453 σn 8（59078 → 59079）。dt 2.25 ns；預估每次事件約 9.5 倍 1 mm 時間（σn 8 約 25 h），σn 8 全部約 6 天。
+- 若 meshbench 顯示 h = 0.4 在 32 GB 內，可在 TS0451–0453 開始前取消改送。h = 0.25 每次事件約 90 倍（σn 8 約 10 天/事件），不可行。
+
+## 短 fault 模擬（12/20 送出）
+- 幾何照 `Master-Thesis/figures/ch4/short-fault/short-fault.tex`：移動塊兩端 fault 側各切 100 × 20 mm，fault = y 100–400 mm（300 mm）。程式新增 `moving_fault_cut_along`、`moving_fault_cut_depth`（cedc472；切面不在接觸面內），端點細化 0.5 mm 放在 y = 100、400；dt 10.8 ns（R4 的 2 倍）。
+- `scripts/make_short_fault_cases.py` → `cases/short_fault`，與 kt10 基準（TS0434–TS0439）一對一：斷層平均 σn 2/3/4/6/7/8 MPa，背面壓力 ×0.6（1.2–4.8）；μ 0.465/0.265、Dc 9.3 µm、20 mm/s、1 mm 網格、8 次事件、時間窗相同。機器總勁度維持 4900 N/mm per mm（加載面 196 → 180 mm，所以單位面積勁度 ×196/180）。第 1 次事件的 ramp ×0.5。gauge y = 150、190、230、270、310、350 mm（B1、T2–T6）。
+- 鐵板 4 mm 空隙保留，但切角後加載面在離斷層 20 mm 就結束，所以空隙不起作用。
+- zinfandel：TS0454–TS0459 = σn 2/3/4/6/7/8，jobs 59334–59339（限時 2 天），程式在獨立 worktree `~/PMMA-LSW-GPU-short`（cedc472），不影響跑到一半的 run；輸出仍在 `~/PMMA-LSW-GPU/runs`，同步腳本照常拉回。
+- 靜態解（h = 2，σn 6，彈性斷層）：法向力集中在 fault 兩端，中段局部 σn 約 4.2 MPa（平均的 0.7 倍）；剛加正向力時 τ/σn 在加載端側約 +0.16、另一端約 −0.10。
+- 分析時注意：h5 的 `normal_stress` 是背面壓力；gauge 的 μ 要除以斷層平均 σn（= 背面 / 0.6）。`ts_run.py` 的 Vr 擬合範圍 200–470 mm、notebook 的 gauge 名稱也要改成短 fault 的。
+- 4 mm 粗網格測試（本機，3 次事件，σn 2 與 8，端到端含重啟皆完成）：ev1 停在 y ≈ 286（σn 2）、334 mm（σn 8）；ev2、ev3 都跑完 y 100–400 mm，從 y = 100 mm 起裂。Vr（y 180–270）ev3：σn 2 0.71 Cs、σn 8 1.23 Cs（網格太粗，Xc 沒解析，數值待 1 mm 結果）。
+- 加載停止改成 y 100–380 mm 內 50% 滑過 Dc（afc7f3a）：原本的 100% 在破裂停在半路時會一直加載未癒合的 fault（測試中 σn 8 拖了約 9 ms）。正常 fault 的 run 仍是 100%。
+- meshbench 59073（20000 步，不含完整輸出）峰值：h 1 → 2.0、0.5 → 6.2、0.4 → 10.2、0.33 → 14.9 GB；0.25 失敗（rc 1）。完整 run 比 benchmark 高（1 mm 為 10.4–10.8 GB），h = 0.5 的實際用量看 TS0451。
+
+### 網格上限：h = 0.25 失敗原因與 0.275 測試（12/20）
+
+- 0.25 mm（59073）失敗在**主機記憶體**：靜態正向力求解的 SuperLU（5.8 M dof，節點 RAM 30 GB，32-bit 索引）丟出 `Out of memory during gssv`；當時 GPU 只用 9.3 GB。改用 `PMMA_STATIC_LINEAR_SOLVER=cholmod`，滑動節點的不對稱項以 Woodbury 低秩處理；zinfandel 上與 SuperLU 相差 6e-13（h = 4 有 21 個滑動節點、h = 2）。
+- GPU 用量會隨時間上升：每一種 chunk 長度各編譯一份程式並各存一份網格（0.5 mm 每份 155 MB）。由步數可預測長度種類，TS0451 的 52 個實測點最大差 286 MB。h = 0.5 預估峰值：σn 2 ev1 27.1 GB、restart 19.2；σn 6 14.6；**σn 8 34.2 GB（TS0453 約在 ev1 43% 用完）**。
+- 修正 e3c125e：不規則 chunk 拆成 4 的次方，最多約 7 種長度；結果與舊版一致（rtol 1e-12）。主 checkout `~/PMMA-LSW-GPU` 已於 12/20 17:10 左右由 d20b08c 更新到 e3c125e（TS0448–TS0451 從下一次事件起用新版）。
+- 測試 job 59347（worktree `~/PMMA-LSW-GPU-fine`，2 h 上限）：0.275 → 0.25，正式輸出頻率、各 40 分鐘，量 GPU／主機記憶體與 ms/step。
+- 時間推估（由 TS0451 的 5.7 ms/step 依節點數放大，σn 8 每次事件 36 ms）：h 0.5 約 1.1 天、0.4 約 2.2、0.33 約 4、0.275 約 7、0.25 約 10 天。
+
+### 破裂後應力震盪的來源（12/20）
+
+- 事件 2 以後（TS0434 ev3/ev8、TS0439 ev3，y = 250 gauge，破裂後）：τ/σn 的標準差 0.027–0.031，主要在 < 20 kHz（約 1.0–1.2 kHz 主峰 + 3–20 kHz），> 150 kHz 只占變異數 0.3%（σn 2）到 7%（σn 8）。1 kHz 與 moving block 質量＋加載彈簧一致（T = 0.96 ms）；模型無阻尼，10 ms 內幾乎不衰減。
+- 事件 1（慢滑數 ms）：有網格尺度的不穩定，滑動期間指數成長。1 µs 存檔會把它折疊到約 330 kHz；由 gauge 的速度／位移比得真實頻率 **0.667 MHz（h = 1，TS0434）與 1.335 MHz（h = 0.5，TS0451）**，∝ 1/h。> 100 kHz 的 τ/σn rms（y = 250）0.030（h = 1）→ 0.093（h = 0.5），加密反而變大。
+- 線性 Bloch 分析（兩塊 200/145 mm Q4、penalty 接觸、滑動 τ = μk σn、無阻尼）：不穩定，e-fold 約 0.3–0.6 ms；固定波長（32 mm）下 h = 2/1/0.5 為 0.64/0.54/0.54 ms，不隨加密消失 → 來自 Coulomb 滑動的 τ–σn 耦合，網格只決定頻率。
+- Noh–Bathe（p = 0.54）：dt 被接觸 penalty 限在 5.4 ns（塊體上限 63 ns），衰減可忽略，1 ms 的成長倍率與精確解相同。剛度比例阻尼 β ≈ 3e-9 s 可穩定 h = 1（ζ 在 100 kHz 約 0.1%），未實作。
+
+### 剛度比例阻尼與阻尼版 σn 掃描（12/21）
+
+- `stiffness_damping_time`（β，秒；`[solver]`，預設 0 = 舊行為）：內力改為 K(u + βv)，阻尼比 = πfβ；接觸 penalty 與鐵板彈簧不加阻尼，輸出應力仍由應變計算。測試含一個由組裝剛度矩陣獨立積分的對照（相對誤差 < 1e-10）。
+- **更正 12/20 的 β ≈ 3e-9 s**：當時只算到波長 16 mm。補算較長波長（h = 1，線性 Bloch，每 ms 最大成長率）：β = 3e-9 在 24／40／80／160 mm 為 +0.50／+0.74／+1.57／+1.46；3e-8 為 −2.4／−0.85／−0.03／+0.56（β = 0 為 +2.2／+2.0／+1.8／+1.6）。160 mm 以上 3e-8 仍會慢速成長（約 40 kHz）。
+- 正式程式對照（h = 2，σn 2，事件 1，5 ms ramp，β = 0／3e-9／3e-8）：滑過 Dc 的時間在 y 20–480 mm 差 ≤ 1 µs，y 200–470 擬合 546／547／547 m/s，最終滑移差約 1%，應力峰值差 ≤ 0.001 σn，破裂後平均差 ≤ 0.003 σn。破裂後 0.3–3.3 ms、150–480 kHz 的 τ/σn rms（y = 250）0.0052 → 0.0003 → 0.0001；20–60 kHz 0.0055 → 0.0053 → 0.0034。總標準差（0.029–0.030）不變，因為主要是 < 20 kHz 的彈性振動，這種阻尼不處理。
+- 採用 β = 3e-8 s（100 kHz 阻尼比 0.9%）。限制：只在 h = 2、σn 2、事件 1 驗證過；σn 8 的前緣較窄，要用 TS0465 對 TS0439 確認。
+- `scripts/make_damped_cases.py` → `cases/damped`。zinfandel jobs 59381–59392（8 次事件、限時 2 天，worktree `~/PMMA-LSW-GPU-damp`，7c971fb）：TS0460–TS0465 = 長 fault σn 2/3/4/6/7/8（對照 TS0434–TS0439）；TS0466–TS0471 = 短 fault 同 σn（對照 TS0454–TS0459）。
+- 同步：原本的 `zinfandel_sync.sh` 迴圈自 12/20 深夜起寫不進 T7（mkdir: Operation not permitted，原因未明），漏拉的 7 個事件已補回；新迴圈 log 在 `runs/zinfandel-sync2.log`。
