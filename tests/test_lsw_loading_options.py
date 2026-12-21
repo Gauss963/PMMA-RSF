@@ -516,8 +516,8 @@ def test_stiffness_damping_defaults_off_and_is_validated():
     assert strong["dt"] < 0.2 * undamped["dt"]
 
 
-def _reference_run(model, cfg, beta):
-    """Central difference of M a = f - K (u + beta v) - contact with a stuck, closed fault,
+def _reference_run(model, cfg, beta, normal=0.0, tangential=0.0):
+    """Central difference of M a = f - K (u + beta v) - Z v - contact with a stuck, closed fault,
     from the assembled stiffness: shares no force or damping code with the simulation."""
     from tatva.pmma.static_normal import _block_stiffness, solve_static_normal_phase
 
@@ -532,11 +532,22 @@ def _reference_run(model, cfg, beta):
     unit, spring = np.asarray(model["force_shear_unit"]), float(model["shear_loading_stiffness"])
     state = solve_static_normal_phase(model, cfg)
     assert state["sliding_nodes"] == 0 and state["open_nodes"] == 0
+    material = model["moving_material"]
+    cp = np.sqrt((material.lmbda + 2 * material.mu) / material.rho)
+    zp, zs = normal * material.rho * cp, tangential * np.sqrt(material.rho * material.mu)
+    coords = np.asarray(model["moving"].mesh.coords)
+    back = np.flatnonzero(coords[:, 0] < 1e-9)
+    back = back[np.argsort(coords[back, 1])]
+    lengths = np.diff(coords[back, 1])
+    width = np.r_[lengths / 2, 0.0] + np.r_[0.0, lengths / 2]
+    dashpots = np.zeros(m.size)
+    dashpots[2 * back], dashpots[2 * back + 1] = zp * width, zs * width
     plastic, u, v = state["plastic_slip"], state["u"].copy(), np.zeros(m.size)
 
     def acceleration(u, v, actuator):
         f = np.asarray(model["force_normal"]) - k @ (u + beta * v)
-        f += unit * spring * max(actuator - u[face].mean(), 0.0)
+        gap = actuator - u[face].mean()
+        f += unit * (max(spring * gap - zp * v[face].mean(), 0.0) if gap > 0.0 else 0.0) - dashpots * v
         normal, shear = w * kn * (u[a] - u[b]), w * kt * (u[a + 1] - u[b + 1] - plastic)
         for dofs, force in ((a, normal), (a + 1, shear)):
             np.add.at(f, dofs, -force)
@@ -566,19 +577,36 @@ def x64():
     jax.config.update("jax_enable_x64", before)
 
 
-def test_stiffness_damping_matches_a_reference_integration(tmp_path, x64):
+DAMPING = ({}, dict(stiffness_damping_time=3e-7),  # zeta ~ 0.1 at the 20 mm element frequency
+           dict(boundary_damping_normal=1.0, boundary_damping_tangential=0.2))
+
+
+def test_damping_matches_a_reference_integration(tmp_path, x64):
     case, cfg, _, _ = load_lsw_case(SOURCE)
     case = replace(case, friction=replace(case.friction, mu_s=50.0, mu_k=40.0))  # never slides
-    finals = {}
-    for beta in (0.0, 3e-7):  # zeta ~ 0.1 at the 20 mm element frequency
-        run_cfg = _damped_cfg(cfg, beta, dtype="float64", shear_displacement_s_override=0.05)
-        path = tmp_path / f"beta{beta}.h5"
+    finals = []
+    for index, options in enumerate(DAMPING):
+        run_cfg = _static_spring_cfg(cfg, dtype="float64", shear_displacement_s_override=0.05, **options)
+        path = tmp_path / f"damping{index}.h5"
         run_simulation_dumped(case, run_cfg, path, frames_per_phase=4, shear_frames_per_phase=4)
         with h5py.File(path) as h5:
-            assert h5.attrs["stiffness_damping_time"] == beta
-            finals[beta] = h5["final_state/u"][:], h5["final_state/v_half"][:]
-        for got, expected in zip(finals[beta], _reference_run(build_case_model(case, run_cfg), run_cfg, beta)):
+            for name in ("stiffness_damping_time", "boundary_damping_normal", "boundary_damping_tangential"):
+                assert h5.attrs[name] == options.get(name, 0.0)
+            finals.append((h5["final_state/u"][:], h5["final_state/v_half"][:]))
+        reference = _reference_run(build_case_model(case, run_cfg), run_cfg, run_cfg.stiffness_damping_time,
+                                   run_cfg.boundary_damping_normal, run_cfg.boundary_damping_tangential)
+        for got, expected in zip(finals[-1], reference):
             np.testing.assert_allclose(got, expected, rtol=0, atol=1e-10 * np.abs(expected).max())
     # The damping must matter here, otherwise the comparison proves nothing.
-    change = np.abs(finals[3e-7][1] - finals[0.0][1]).max() / np.abs(finals[0.0][1]).max()
-    assert change > 1e-3
+    undamped = finals[0][1]
+    for _, velocity in finals[1:]:
+        assert np.abs(velocity - undamped).max() > 1e-3 * np.abs(undamped).max()
+
+
+def test_boundary_damping_is_validated():
+    case, cfg, _, _ = load_lsw_case(SOURCE)
+    assert cfg.boundary_damping_normal == cfg.boundary_damping_tangential == 0.0
+    with pytest.raises(ValueError, match="boundary_damping_normal"):
+        build_case_model(case, _static_spring_cfg(cfg, boundary_damping_normal=-1.0))
+    with pytest.raises(ValueError, match="too stiff"):
+        build_case_model(case, _static_spring_cfg(cfg, boundary_damping_normal=1e4))

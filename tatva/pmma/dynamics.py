@@ -136,6 +136,15 @@ class RunConfig:
     # alone. Contact and platen springs are not damped, and stored stresses stay
     # elastic (from strain).
     stiffness_damping_time: float = 0.0
+    # Radiation into the loading frame (0 = off, the historical lossless boundaries):
+    # dashpots -Z v on the two loaded faces of the moving block, whose waves would
+    # otherwise reflect without loss. Normal: Z = value x rho cp on the back (x) and on
+    # the shear platen (y; platen spring and dashpot together still only push).
+    # Tangential: Z = value x rho cs on the back (y), the small-motion grip of the
+    # Teflon layer; it also resists slip, so keep it small. 1 absorbs a plane wave at
+    # normal incidence. Both vanish at rest, so static states do not change.
+    boundary_damping_normal: float = 0.0
+    boundary_damping_tangential: float = 0.0
     # "dynamic": explicit normal ramp from rest (historical). "static": start from the
     # static end-of-normal-loading equilibrium (tatva.pmma.static_normal), so the
     # normal phase is only an explicit hold at full load (normal_ramp_time = 0).
@@ -1972,6 +1981,33 @@ def build_case_model(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
             f"max_interface_weight={max_interface_weight}."
         )
 
+    boundary_damping = {
+        "boundary_damping_normal": float(config.boundary_damping_normal),
+        "boundary_damping_tangential": float(config.boundary_damping_tangential),
+    }
+    for name, value in boundary_damping.items():
+        if not math.isfinite(value) or value < 0.0:
+            raise ValueError(f"{name} must be finite and non-negative.")
+    boundary_damping["boundary_damping_enabled"] = any(boundary_damping.values())
+    if boundary_damping["boundary_damping_enabled"]:
+        if dimension != 2 or config.normal_loading_mode != "stress":
+            raise ValueError("Boundary damping needs a 2-D model with normal_loading_mode = 'stress'.")
+        impedance_p = config.boundary_damping_normal * moving_material.rho * moving_material.cp
+        impedance_s = config.boundary_damping_tangential * moving_material.rho * math.sqrt(
+            moving_material.mu / moving_material.rho)
+        dashpots = np.zeros(total_dofs)
+        back_x = np.asarray(moving_normal_edge_dofs)  # x dofs of the moving block, 2 x node
+        back_widths = np.asarray(normal_weights)[back_x // 2]
+        dashpots[back_x] = impedance_p * back_widths
+        dashpots[back_x + 1] = impedance_s * back_widths
+        if dt * float(np.max(dashpots / np.asarray(mass_flat))) > 0.5:
+            raise ValueError("Boundary dashpots are too stiff for the time step (dt Z w / m > 0.5).")
+        boundary_damping["boundary_dashpots"] = jnp.asarray(dashpots, dtype=dtype)
+        boundary_damping["platen_impedance"] = float(impedance_p)
+    else:
+        boundary_damping["boundary_dashpots"] = None
+        boundary_damping["platen_impedance"] = 0.0
+
     pressure_time = (
         config.normal_phase_time
         if config.normal_phase_time is not None
@@ -2651,6 +2687,7 @@ def build_case_model(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
         "reset_slip_weakening_at_shear_start": reset_slip_weakening_at_shear_start,
         "healing_fraction": healing_fraction,
         "stiffness_damping_time": stiffness_damping_time,
+        **boundary_damping,
         "normal_phase_mode": normal_phase_mode,
         "restart_state": restart_state,
         "stop_shear_loading_on_rupture": bool(
@@ -3009,8 +3046,8 @@ def run_simulation(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
 
     if model.get("normal_phase_mode", "dynamic") != "dynamic":
         raise NotImplementedError("normal_phase_mode='static' is implemented only in run_simulation_dumped.")
-    if model["stiffness_damping_time"] > 0.0:
-        raise NotImplementedError("stiffness_damping_time is implemented only in run_simulation_dumped.")
+    if model["stiffness_damping_time"] > 0.0 or model["boundary_damping_enabled"]:
+        raise NotImplementedError("Damping options are implemented only in run_simulation_dumped.")
     u0 = jnp.zeros(total_dofs, dtype=dtype)
     v0 = jnp.zeros(total_dofs, dtype=dtype)
     plastic0 = jnp.zeros(master_nodes.shape[0], dtype=dtype)
@@ -3362,6 +3399,8 @@ def run_simulation(case: LegacyCase, config: RunConfig) -> dict[str, Any]:
         "reset_slip_weakening_at_shear_start": model["reset_slip_weakening_at_shear_start"],
         "healing_fraction": model["healing_fraction"],
         "stiffness_damping_time": model["stiffness_damping_time"],
+        "boundary_damping_normal": model["boundary_damping_normal"],
+        "boundary_damping_tangential": model["boundary_damping_tangential"],
         "normal_phase_mode": model["normal_phase_mode"],
         "stop_shear_loading_on_rupture": model[
             "stop_shear_loading_on_rupture"
@@ -3796,6 +3835,9 @@ def run_simulation_dumped(
 
     elastic_energy_and_force = make_allreduced_value_and_grad(elastic_energy_with_extension, mpi_context)
     stiffness_damping_time = model["stiffness_damping_time"]
+    boundary_damping_enabled = model["boundary_damping_enabled"]
+    boundary_dashpots = model["boundary_dashpots"]
+    platen_impedance = model["platen_impedance"]
 
     total_interface_length = jnp.sum(interface_weights)
     moving_iface_x = dimension * master_nodes
@@ -4170,7 +4212,16 @@ def run_simulation_dumped(
             * jnp.maximum(actuator_displacement - loading_face_displacement, 0.0),
             scheduled_shear_traction,
         )
+        if boundary_damping_enabled and use_shear_spring:
+            shear_traction = jnp.maximum(
+                shear_traction - jnp.where(
+                    actuator_displacement > loading_face_displacement,
+                    platen_impedance * jnp.mean(v_flat[moving_shear_loading_dofs]), 0.0),
+                0.0,
+            )
         force_ext = normal_scale * force_normal + shear_traction * force_shear_unit
+        if boundary_damping_enabled:
+            force_ext = force_ext - boundary_dashpots * v_flat
         net_force = force_ext - elastic_force - contact_force
         unconstrained_shear_force = jnp.sum(
             net_force[prescribed_shear_dofs]
@@ -5122,7 +5173,9 @@ def run_simulation_dumped(
             )
             h5.attrs["normal_phase_mode"] = model["normal_phase_mode"]
             h5.attrs["healing_fraction"] = model["healing_fraction"]
-            h5.attrs["stiffness_damping_time"] = model["stiffness_damping_time"]
+            for name in ("stiffness_damping_time", "boundary_damping_normal",
+                         "boundary_damping_tangential"):
+                h5.attrs[name] = model[name]
             if model["restart_state"] is not None:
                 h5.attrs["restart_from_file"] = model["restart_state"]["source"]
                 h5.attrs["restart_actuator_displacement"] = model["restart_state"]["actuator"]
@@ -6035,6 +6088,8 @@ def run_simulation_dumped(
         "reset_slip_weakening_at_shear_start": model["reset_slip_weakening_at_shear_start"],
         "healing_fraction": model["healing_fraction"],
         "stiffness_damping_time": model["stiffness_damping_time"],
+        "boundary_damping_normal": model["boundary_damping_normal"],
+        "boundary_damping_tangential": model["boundary_damping_tangential"],
         "normal_phase_mode": model["normal_phase_mode"],
         "stop_shear_loading_on_rupture": model[
             "stop_shear_loading_on_rupture"
