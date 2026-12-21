@@ -131,9 +131,10 @@ class RunConfig:
     healing_fraction: float = 1.0
     # Stiffness-proportional (Kelvin-Voigt) damping of the blocks: internal force
     # K (u + beta v), beta in seconds (0 = off, the historical undamped blocks). The
-    # damping ratio beta * omega / 2 grows with frequency, so a few ns stop the
-    # grid-scale growth of Coulomb sliding and leave the rupture alone. Contact and
-    # platen springs are not damped, and stored stresses stay elastic (from strain).
+    # damping ratio beta * omega / 2 grows with frequency, so a small beta (3e-8 s at
+    # h = 1 mm) stops the grid-scale growth of Coulomb sliding and leaves the rupture
+    # alone. Contact and platen springs are not damped, and stored stresses stay
+    # elastic (from strain).
     stiffness_damping_time: float = 0.0
     # "dynamic": explicit normal ramp from rest (historical). "static": start from the
     # static end-of-normal-loading equilibrium (tatva.pmma.static_normal), so the
