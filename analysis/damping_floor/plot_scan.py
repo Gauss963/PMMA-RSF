@@ -15,7 +15,7 @@ for y, l in ((0.458, "T0242 before"), (0.266, "T0242 after")):
     ax[0, 0].axhline(y, color=BLUE, lw=0.8, ls=(0, (4, 3)), zorder=1); ax[0, 0].text(3.0 if y < 0.4 else 9.9, y + (-0.035 if y < 0.4 else 0.004), l, fontsize=6, ha="left" if y < 0.4 else "right", color="#666666")
 ax[0, 0].legend(title="boundary damping (x ρc$_p$)", ncol=3, title_fontsize=6, loc="upper right", bbox_to_anchor=(1, 0.9))
 a = ax[1, 0]; k = d.boundary > 0; a.plot(d.boundary, d.zeta, "o-", color=G[2], ms=3.5, mfc="white"); a.axhspan(0.18, 0.23, color="#dce8f8", lw=0); a.text(0.02, 0.205, "experiments, slow swing (rough)", fontsize=6, va="center", color="#666666")
-a.axhline(0.0255, color="#191919", lw=0.8, ls=(0, (4, 3))); a.text(1.0, 0.029, "needed at 2 MPa", fontsize=6, ha="right", color="#666666"); a.set(xlabel="Boundary damping (x ρc$_p$)", ylabel="Damping ratio of the load swing", ylim=(0, 0.25), title="Decay of the swing")
+a.set(xlabel="Boundary damping (x ρc$_p$)", ylabel="Damping ratio of the load swing", ylim=(0, 0.25), title="Decay of the swing")
 a = ax[1, 1]
 for col, l, c, m in (("first_min_after_end_ms", "time of the first load minimum", G[2], "o"), ("slip_um", "slip", G[0], "s"), ("settled", "settled load level", G[3], "D")):
     a.plot(d.boundary, d[col] / d[col].iloc[-1], m + "-", color=c, ms=3.5, mfc="white", label=l)

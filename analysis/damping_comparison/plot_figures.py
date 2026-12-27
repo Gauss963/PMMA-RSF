@@ -76,6 +76,24 @@ def mesh_1_vs_0p5mm():
     return fig, ax
 
 
+def damping_and_rupture():
+    D, L, Z = pd.read_csv(HERE / "damping_and_rupture.csv"), pd.read_csv(HERE / "late_slip.csv"), np.load(HERE / "late_slip_7MPa.npz"); D = D[D.event >= 3]; fig, ax = panels(2); six_ = [(f"{NAME[f]}, {LABEL[d]}", shade(f, d), "-", MARK[d], 0) for f in ("long", "short") for d in DAMPINGS]
+    for a, T, col, k in ((ax[0, 0], D, "speed", 1 / CS), (ax[1, 0], L, "late", 100)):
+        for f in ("long", "short"):
+            for d in DAMPINGS: s = k * T[(T.fault == f) & (T.damping == d)].groupby("sigma_n")[col].median(); a.plot(s.index, s, color=shade(f, d), marker=MARK[d], ms=3.5, mfc="white", mew=0.8, lw=0.9)
+    a = ax[0, 0]; a.axhline(1, color=MUTED, lw=0.7, ls=DASH, zorder=1); key(a, six_ + [("$C_S$", MUTED, DASH, None, 0)], loc="upper left"); a.set(xlim=(1.5, 8.5), ylim=(0.6, 1.9), xticks=range(2, 9), xlabel=SIG, ylabel="Rupture speed at mid-fault / $C_S$", title="Rupture speed")
+    a = ax[0, 1]
+    for f in ("long", "short"):
+        for d in ("none", "solid + boundary"): a.plot(Z["t"], Z[f"{f}_{d}"], color=shade(f, d))
+    key(a, [(f"{NAME[f]}, {LABEL[d]}", shade(f, d), "-", None, 0) for f in ("long", "short") for d in ("none", "solid + boundary")], loc="lower right"); a.set(xlim=(-0.25, 9.9), ylim=(0, 56), xlabel="Time from nucleation (ms)", ylabel="Mean slip / σ$_n$ (µm/MPa)", title="Slip of one event, 7 MPa")
+    a = ax[1, 0]; key(a, six_, loc="upper left", ncol=2); a.set(xlim=(1.5, 8.5), ylim=(-0.5, 16), xticks=range(2, 9), xlabel=SIG, ylabel="Slip after 1.25 ms (% of the event)", title="Slip while the block rings")
+    a = ax[1, 1]; a.axhline(1, color=INK, lw=0.6); cols = ("speed", "duration_us", "load_before", "load_after", "slip_um"); M = D.merge(L[["run", "event", "slip_um"]], on=["run", "event"]).groupby(["fault", "sigma_n", "damping"])[list(cols)].median().unstack()
+    for f, dx, m in (("long", -0.12, "o"), ("short", 0.12, "s")):
+        for x, c in enumerate(cols): v = (M.loc[f][c]["solid + boundary"] / M.loc[f][c]["none"]).quantile([0, .5, 1]).values; a.errorbar(x + dx, v[1], yerr=[[v[1] - v[0]], [v[2] - v[1]]], marker=m, ms=4, color=COL["sim", NAME[f]], mfc="white", mew=0.8, elinewidth=0.8); print(f, c, v.round(2))
+    key(a, [("full fault: median, range over 2–8 MPa", COL["sim", "full"], "-", "o", 0), ("short fault: median, range over 2–8 MPa", COL["sim", "short"], "-", "s", 0)], loc="upper left"); a.set(xlim=(-0.5, 4.5), ylim=(0.6, 2), xticks=range(5), ylabel="Solid + boundary / no damping", title="Effect of the damping"); a.set_xticklabels(("rupture\nspeed", "rupture\nduration", "load\nbefore", "load\nafter", "slip")); a.tick_params(axis="x", length=0)
+    return fig, ax
+
+
 if __name__ == "__main__":
-    for make in (damping_long_fault, damping_short_fault, short_vs_long_fault, local_speed_along_fault, records_7MPa, mesh_1_vs_0p5mm):
+    for make in (damping_long_fault, damping_short_fault, short_vs_long_fault, local_speed_along_fault, records_7MPa, mesh_1_vs_0p5mm, damping_and_rupture):
         if len(sys.argv) == 1 or make.__name__ in sys.argv[1:]: fig, ax = make(); letters(ax.flat, dx=-0.12); save(fig, HERE / make.__name__); print(make.__name__)

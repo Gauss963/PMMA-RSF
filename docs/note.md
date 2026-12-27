@@ -534,3 +534,9 @@
 - `runs/TS0404–0483` 的 13 張圖都用新範本重畫（`runs/analysis-scripts/ts_figures_template.txt`，樣式取自 `analysis/figstyle.py`）：完整 fault 綠、短 fault 橘。`analysis/` 底下四個資料夾也都改好。`runs/Old` 的 RSF run 早已沒有 dump，圖無法重畫，保留原樣；`statics` 是應力場與論文的熔融分析，保留原樣。
 - `ts_run.analyse_run` 把畫圖需要的曲線存成 `runs/TSxxxx/analysis/curves_TSxxxx.pkl`，刪掉 dump 之後仍能重畫 13 張圖。
 - 清空間：`scripts/remove_dumps.py TS0404-TS0483` 只列清單；加 `--delete` 才刪，而且只刪 `simulation.h5`，圖、表、toml、資料夾都保留（使用者決定）。
+
+### 阻尼下限的更正；破裂速度隨正向力改變的條件（12/27）
+
+- 更正「邊界阻尼下限約 0.18 倍」：每次事件從靜止的新平衡開始（重啟時動能約 1e-24），震盪不會帶到下一次，那個判準不成立。新判準是主破裂後不再反覆滑動：4 mm 掃描 0／0.1／0.25／0.5／1 倍為 10.2／2.3／0.3／0／0%，所以仍採 0.25 倍；1 mm 只有 0 倍（4–9%）與 1 倍（0），0.25 倍待 TS0484–0485 對 TS0500–0503。
+- 阻尼對破裂：完整 fault 速度差 0–3%，短 fault 在 7–8 MPa 會翻成較快的破裂（`analysis/damping_comparison`，圖 `damping_and_rupture`）。
+- 破裂速度對 σn 在模型裡是跳階：R = (μs−μk)σn/Dc 約 0.17–0.21 MPa/µm（舊材料、完整 fault）；要落在 2.78–6.94 MPa 之間，Dc/(μs−μk) 需 16–33 µm（`analysis/supershear`，圖 `speed_vs_normal_stress`）。
