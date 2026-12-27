@@ -163,10 +163,11 @@ def main():
             row.update({"系列": span(SERIES, n)[0], "這個模擬的重點": f"改用 kt = 10E/h 重送為 TS{new:04d}", "狀態": "取消", "事件數": "0", "結果與備註": "跑約 7 小時後取消" if n == 423 else "沒有開始"})
         elif n in planned:
             p = planned[n]; row = lsw_row(n, tomllib.loads(cp_case("restart", p["fault"], p["sigma_n"], p["mu_s"], p["mu_k"], p["dc_um"], p["damping"], p["h"], name)), "scripts/make_cp2800_cases.py")
-            why = {"normal stress": "正向力掃描，摩擦係數同 T0242 條件", "damping check": "邊界阻尼對照", "D_c check": "Dc 對照", "mesh check": "0.5 mm 網格驗證"}
+            why = {"normal stress": "正向力掃描，摩擦係數同 T0242 條件", "damping check": "邊界阻尼對照", "D_c check": "Dc 對照", "mesh check": "0.5 mm 網格驗證", "mu_s range": f"μs {p['mu_s']:g}（範圍掃描，T0242 條件）", "mu_k range": f"μk {p['mu_k']:g}（範圍掃描，T0242 條件）",
+                   "D_c range": "範圍掃描，T0242 條件", "D_c range at the T0245 condition": "範圍掃描，T0245 條件", "D_c range at the T0244 condition": "範圍掃描，T0244 條件"}
             row.update({"系列": "LSW 新材料（Vp 2800、Vs 1400 m/s）", "這個模擬的重點": ("邊界阻尼 %g 倍；" % p["damping"] if "damping" in p["why"] else f"Dc {p['dc_um']:g} µm；" if "D_c" in p["why"] else f"{p['sigma_n']:g} MPa；") + ("短 fault；" if p["fault"] == "short" else "完整 fault；")
-                        + why.get(p["why"].split(";")[0], p["why"].replace(" condition", " 條件（由荷重比反算 μ）")), "狀態": "排隊中（參數暫定）",
-                        "事件數": str(p["events"]), "結果與備註": f"zinfandel job {59816 + n - 484}"})
+                        + why.get(p["why"].split(";")[0], p["why"].replace(" condition", " 條件（由荷重比反算 μ）")), "狀態": "排隊中",
+                        "事件數": str(p["events"]), "結果與備註": f"zinfandel job {n + (59332 if n <= 507 else 59333)}"})
         else:
             f = RUNS / name / "ev1.toml"
             if not f.exists() or not any((RUNS / name).glob("ev*/.verified")):   # moved away: keep the earlier row

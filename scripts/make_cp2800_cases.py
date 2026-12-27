@@ -17,7 +17,7 @@ from make_short_fault_cases import convert as short_fault  # noqa: E402
 
 E, NU, RHO = 6000.0, 1.0 / 3.0, 1.148e-9       # MPa, -, t/mm3
 BETA = 3e-8                                    # s, stiffness-proportional damping
-DAMPING, A, B = 0.25, 0.40, 0.34               # x rho cp on the loaded faces; provisional until the 4 mm scan is in
+DAMPING, A, B = 0.25, 0.40, 0.26               # x rho cp on the loaded faces; A, B from the 4 mm scan (analysis/damping_floor)
 TESTS = {"T0244": (2.78, 0.415, 0.288), "T0245": (4.86, 0.415, 0.271), "T0242": (6.94, 0.458, 0.266)}  # sigma_n, before, after
 DC = 9.3                                       # um, T0242 rosette 2
 SOFTER = 1.17                                  # platen travel to failure, this block over the E = 7.662 GPa one
@@ -37,6 +37,7 @@ def case(kind, fault, sigma, mu_s, mu_k, dc_um, damping, h=1.0, name="", window_
     full = fault == "full"
     if window_ms is None:
         window_ms = 12 + (3.6 if full else 2.7) * sigma
+        window_ms = 12 + (window_ms - 12) * max(1.0, (mu_s - mu_k) / 0.291)     # a larger stress drop takes longer to reload
         window_ms = round(max(window_ms, 28) if kind == "ev1" else window_ms)
     sub = {"name": f'"{name}-{kind}"', "reference": '"docs/note.md (2026-12-27): Vp 2800, Vs 1400 m/s constants"',
            "density": RHO, "young_modulus": E, "poisson_ratio": repr(NU), "mu_s": mu_s, "mu_k": mu_k, "d_c": f"{dc_um * 1e-3:.5f}",
@@ -83,6 +84,23 @@ def run_list():
         add("D_c check", "full", 6.94, "T0242", dc=dc)
     for f in ("full", "short"):
         add("mesh check", f, 6.94, "T0242", h=0.5, events=5)
+
+    # Wider ranges around the T0242 condition (0.633/0.342, 9.3 um), five events each: A and B are uncertain (the 4 mm check
+    # drifts to 0.45/0.30), the supershear limit is an estimate, and a slow short rupture can last as long as a fast long one.
+    def wide(why, fault, test, mu_s=None, mu_k=None, dc=DC):
+        s, k = friction(*TESTS[test][1:])
+        add(why, fault, TESTS[test][0], test, dc=dc, events=5)
+        runs[-1].update(mu_s=mu_s or s, mu_k=mu_k or k)
+    for v in (0.60, 0.55, 0.68):
+        for f in ("full", "short"):
+            wide("mu_s range", f, "T0242", mu_s=v)
+    for v in (0.31, 0.37):
+        for f in ("full", "short"):
+            wide("mu_k range", f, "T0242", mu_k=v)
+    for f, dc in (("full", 15.0), ("short", 15.0), ("short", 12.0), ("short", 6.5), ("full", 5.0), ("short", 5.0)):
+        wide("D_c range", f, "T0242", dc=dc)
+    for test, f, dc in (("T0245", "full", 6.5), ("T0245", "short", 6.5), ("T0245", "full", 5.0), ("T0244", "full", 5.0)):
+        wide(f"D_c range at the {test} condition", f, test, dc=dc)
     return runs
 
 

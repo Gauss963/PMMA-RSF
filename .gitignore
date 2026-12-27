@@ -41,3 +41,5 @@ stats/
 analysis/**/experiment_traces.npz
 analysis/**/experiment_ringing.csv
 analysis/**/summary_experiment.csv
+analysis/**/experiment_minimum.csv
+analysis/**/experiment_waveforms.npz
