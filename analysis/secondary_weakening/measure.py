@@ -23,7 +23,10 @@ import pandas as pd
 from scipy.signal import butter, sosfiltfilt
 
 HERE = Path(__file__).parent; sys.path.insert(0, str(HERE.parent / "damping_comparison"))
-from runs import RUN_LIST  # noqa: E402
+import runs  # noqa: E402
+
+DAMPING = "solid + boundary"   # the one condition of this folder (damping is compared in ../damping_comparison)
+RUN_LIST = [r for r in runs.RUN_LIST if r["damping"] == DAMPING and r["mesh_mm"] == 1]
 
 FS = 1e6
 lp = lambda x, f: sosfiltfilt(butter(4, f, fs=FS, output="sos"), x)

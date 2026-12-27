@@ -1,9 +1,11 @@
 """Does damping remove the weakening during slip? Fall of tau / sigma_n between 100 and 300 us after the front at the gauge
-(low-pass 20 kHz), and on the fault from 10 um of slip to the minimum before the slip stops. Usage: damping_check.py EXTRACT_DIR"""
+(low-pass 20 kHz). Usage: damping_check.py EXTRACT_DIR (from ../secondary_weakening/extract.py)"""
 from pathlib import Path
 import sys
 import numpy as np, pandas as pd
-from measure import RUN_LIST, lp
+from scipy.signal import butter, sosfiltfilt
+from runs import RUN_LIST
+lp = lambda x, f: sosfiltfilt(butter(4, f, fs=1e6, output="sos"), x)
 HERE = Path(__file__).parent; rows = []
 for r in RUN_LIST:
     p = Path(sys.argv[1]) / f"{r['run']}.npz"
@@ -19,8 +21,6 @@ d = pd.DataFrame(rows); d["fall_100_300"] = d.at100 - d.at300; d.round(4).to_csv
 if __name__ == "__main__":
     print(d.groupby(["fault", "y", "damping"]).fall_100_300.median().unstack().round(3))
     print(d[d.y.isin([230, 250, 270])].groupby(["fault", "damping"]).fall_100_300.agg(["median", "min", "max", "size"]).round(3)); print(d.groupby(["damping", "fault"]).run.nunique())
-    N = pd.read_csv(HERE / "fault_nodes.csv.gz"); N = N[(N.mesh_mm == 1) & N.y.between(150, 340)]; N["fall"] = N.tau_10um - N.mu_tau_min
-    print(N.groupby(["fault", "damping"]).fall.median().round(4))
-    z = np.load(HERE.parent / "damping_comparison/experiment_traces.npz"); t = z["t"] * 1e3
+    z = np.load(HERE / "experiment_traces.npz"); t = z["t"] * 1e3
     for e in ("T0244", "T0245", "T0242"):
         v = z[e]; q = v[:, np.abs(t - 100) <= 10].mean(1) - v[:, np.abs(t - 300) <= 10].mean(1); print(e, np.nanpercentile(q, [25, 50, 75]).round(3))

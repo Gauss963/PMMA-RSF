@@ -2,7 +2,7 @@
 
 材料為舊參數（E 7.662 GPa、ν 0.2、Cs 1668 m/s、CR 1519 m/s）；μs/μk 0.465/0.265、Dc 9.3 µm、20 mm/s、1 mm 網格。
 
-| | 無阻尼 | 固體（β 3e-8 s） | 固體＋邊界（法向 1 × ρcp） |
+| fault | 無阻尼 | 固體（β 3e-8 s） | 固體＋邊界（法向 1 × ρcp） |
 |---|---|---|---|
 | 長 fault 500 mm，σn 2/3/4/6/7/8 | TS0434–0439 | TS0460–0465 | TS0472–0477 |
 | 短 fault 300 mm，同 σn | TS0454–0459 | TS0466–0471 | TS0478–0483 |
@@ -13,12 +13,15 @@
 
 ## 圖
 
-- `damping_long_fault`：長 fault 三組與實驗，對正向力。
+每張圖都是兩欄、小圖同樣大小（`../figstyle.py`）。綠 = 模擬完整 fault、橘 = 模擬短 fault、藍 = 實驗。阻尼用深淺和標記區分：淺色圓 = 無阻尼、中間菱形 = 固體、深色三角 = 固體＋邊界。
+
+- `damping_long_fault`：完整 fault 三組與實驗，對正向力。
 - `damping_short_fault`：短 fault 三組（還沒有實驗）。
-- `short_vs_long_fault`：短、長 fault 對照。
-- `local_speed_along_fault`：沿 fault 的局部破裂速度。短 fault 要看這張：前緣先快後慢，單一平均速度會誤導。
+- `short_vs_long_fault`：短、完整 fault 對照。
+- `local_speed_along_fault`：沿 fault 的局部破裂速度。短 fault 要看這張：前緣先快後慢，單一平均速度會誤導。起裂點附近的值不可靠，超出縱軸的部分不畫。
 - `records_7MPa`：σn 7 的加載與應變片紀錄，含 T0242。實驗曲線的起點平移到模型的事件前應力，只能比變化量。
-- `mesh_1_vs_0p5mm`：1 mm 與 0.5 mm 逐事件比較。
+- `mesh_1_vs_0p5mm`：1 mm 與 0.5 mm 逐事件比較（完整 fault、無阻尼）。
+- `gauge_jitter`（`gauge_jitter.py`、`gauge_jitter.csv`）：離 fault 1 mm 處的曲線在高正向力時抖動，是數值造成的。完整 fault、100 kHz 以上，無阻尼由 2 MPa 的 0.05% σn 增到 8 MPa 的 0.28%，斷層面上約 0.01%；8 MPa 時 0.5 mm 網格為 0.19%，固體阻尼為 0.03%。前緣處的尖峰在有阻尼時仍有 1–3%。
 
 ## 表
 
@@ -27,5 +30,8 @@
 
 ## 重做
 
-`experiment_ringing.py`（實驗，唯讀）→ `model_records.py`（讀 h5，慢；設 `TS_CACHE` 可重用）→ `compare_damping.py`（表與圖）。
+`experiment_ringing.py`（實驗，唯讀）→ `model_records.py`（讀 h5，慢；讀過的 run 會重用 `runs/TSxxxx/analysis/curves_TSxxxx.pkl`）→ `compare_damping.py`（表）→ `plot_figures.py`（圖，只讀表和小檔，不需要模擬輸出）。
 要先有 `runs/TSxxxx/analysis`（`runs/analysis-scripts/make_run_notebook.py --run`）。
+`gauge_jitter.py`、`damping_check.py`（三組阻尼在前緣到達後 100 → 300 µs 的 τ/σn 變化）讀 `../secondary_weakening/extract.py` 的抽取檔。
+
+阻尼對滑移弱化第一個低點的影響（6–8 MPa、同一位置 175–290 mm，短 fault ÷ 完整 fault 的滑移量）：無阻尼 0.80、固體 0.81、固體＋邊界 0.96。`secondary_weakening` 只用固體＋邊界這一組。

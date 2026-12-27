@@ -8,8 +8,10 @@ Also: full fault = circle, short fault = square; experiment = filled marker, sim
 Shades of one colour (RAMP, dark to light) are for gauges or tests of one data set only. Black and grey: annotations.
 Sizes follow Nature: 89 or 183 mm wide, at most 247 mm high, Arial 5-7 pt (matplotlib finds no bold Helvetica on macOS), bold 8 pt panel letters, lines 0.25-1 pt.
 """
+import sys
 import matplotlib as mpl
-mpl.use("Agg")
+if "ipykernel" not in sys.modules:      # keep the inline figures of a notebook
+    mpl.use("Agg")
 import matplotlib.pyplot as plt
 
 COL = {("exp", "full"): "#1b64be", ("sim", "full"): "#189164", ("exp", "short"): "#9b2778", ("sim", "short"): "#dd530e"}
@@ -39,3 +41,16 @@ def letters(axes, dx=-0.16, dy=1.03):
 
 def save(fig, stem):
     fig.savefig(f"{stem}.png"); fig.savefig(f"{stem}.pdf"); plt.close(fig)
+
+
+def panels(rows):
+    """Standard layout: two columns, every panel the same size (183 mm wide, 62 mm per row)."""
+    return plt.subplots(rows, 2, figsize=(TWO, (62 * rows + 4) * MM), constrained_layout=True, squeeze=False)
+
+
+def key(a, items, **k):
+    """Standard legend, from (label, colour, line style or None, marker or None, filled marker)."""
+    from matplotlib.lines import Line2D
+    legend = a.legend(handles=[Line2D([], [], color=c, ls=l or "none", lw=1, marker=m, ms=3.5, mec=c, mfc=c if fill else "white", mew=0.8, label=s) for s, c, l, m, fill in items],
+             **(dict(handlelength=2.2, labelspacing=0.35, borderaxespad=0.2, columnspacing=1.2) | k))
+    legend.set_in_layout(False)      # a wide legend must not shrink the panel
