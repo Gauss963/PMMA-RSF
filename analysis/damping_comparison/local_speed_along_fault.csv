@@ -1,0 +1,1777 @@
+run,fault,damping,sigma_n,y_mm,speed_m_s
+TS0434,long,none,2.0,20.0,2199.9
+TS0434,long,none,2.0,25.0,1884.3
+TS0434,long,none,2.0,30.0,1720.0
+TS0434,long,none,2.0,35.0,1625.0
+TS0434,long,none,2.0,40.0,1554.0
+TS0434,long,none,2.0,45.0,1481.4
+TS0434,long,none,2.0,50.0,1424.1
+TS0434,long,none,2.0,55.0,1397.7
+TS0434,long,none,2.0,60.0,1408.3
+TS0434,long,none,2.0,65.0,1458.5
+TS0434,long,none,2.0,70.0,1526.8
+TS0434,long,none,2.0,75.0,1582.5
+TS0434,long,none,2.0,80.0,1613.0
+TS0434,long,none,2.0,85.0,1615.3
+TS0434,long,none,2.0,90.0,1572.8
+TS0434,long,none,2.0,95.0,1525.5
+TS0434,long,none,2.0,100.0,1491.0
+TS0434,long,none,2.0,105.0,1465.3
+TS0434,long,none,2.0,110.0,1433.2
+TS0434,long,none,2.0,115.0,1393.0
+TS0434,long,none,2.0,120.0,1335.7
+TS0434,long,none,2.0,125.0,1285.2
+TS0434,long,none,2.0,130.0,1253.1
+TS0434,long,none,2.0,135.0,1239.4
+TS0434,long,none,2.0,140.0,1242.8
+TS0434,long,none,2.0,145.0,1248.8
+TS0434,long,none,2.0,150.0,1253.7
+TS0434,long,none,2.0,155.0,1257.8
+TS0434,long,none,2.0,160.0,1265.6
+TS0434,long,none,2.0,165.0,1283.0
+TS0434,long,none,2.0,170.0,1302.9
+TS0434,long,none,2.0,175.0,1326.7
+TS0434,long,none,2.0,180.0,1350.9
+TS0434,long,none,2.0,185.0,1367.6
+TS0434,long,none,2.0,190.0,1379.5
+TS0434,long,none,2.0,195.0,1391.1
+TS0434,long,none,2.0,200.0,1403.4
+TS0434,long,none,2.0,205.0,1416.1
+TS0434,long,none,2.0,210.0,1429.5
+TS0434,long,none,2.0,215.0,1439.8
+TS0434,long,none,2.0,220.0,1450.1
+TS0434,long,none,2.0,225.0,1452.1
+TS0434,long,none,2.0,230.0,1440.1
+TS0434,long,none,2.0,235.0,1418.8
+TS0434,long,none,2.0,240.0,1391.5
+TS0434,long,none,2.0,245.0,1349.0
+TS0434,long,none,2.0,250.0,1313.9
+TS0434,long,none,2.0,255.0,1300.9
+TS0434,long,none,2.0,260.0,1301.9
+TS0434,long,none,2.0,265.0,1326.6
+TS0434,long,none,2.0,270.0,1380.2
+TS0434,long,none,2.0,275.0,1450.6
+TS0434,long,none,2.0,280.0,1521.5
+TS0434,long,none,2.0,285.0,1577.5
+TS0434,long,none,2.0,290.0,1614.7
+TS0434,long,none,2.0,295.0,1629.6
+TS0434,long,none,2.0,300.0,1634.0
+TS0434,long,none,2.0,305.0,1640.0
+TS0434,long,none,2.0,310.0,1647.0
+TS0434,long,none,2.0,315.0,1646.0
+TS0434,long,none,2.0,320.0,1626.4
+TS0434,long,none,2.0,325.0,1591.1
+TS0434,long,none,2.0,330.0,1556.7
+TS0434,long,none,2.0,335.0,1537.2
+TS0434,long,none,2.0,340.0,1520.8
+TS0434,long,none,2.0,345.0,1508.0
+TS0434,long,none,2.0,350.0,1500.2
+TS0434,long,none,2.0,355.0,1490.9
+TS0434,long,none,2.0,360.0,1479.9
+TS0434,long,none,2.0,365.0,1474.3
+TS0434,long,none,2.0,370.0,1471.7
+TS0434,long,none,2.0,375.0,1470.8
+TS0434,long,none,2.0,380.0,1467.9
+TS0434,long,none,2.0,385.0,1459.9
+TS0434,long,none,2.0,390.0,1447.1
+TS0434,long,none,2.0,395.0,1434.6
+TS0434,long,none,2.0,400.0,1429.8
+TS0434,long,none,2.0,405.0,1429.9
+TS0434,long,none,2.0,410.0,1427.5
+TS0434,long,none,2.0,415.0,1415.4
+TS0434,long,none,2.0,420.0,1401.2
+TS0434,long,none,2.0,425.0,1389.7
+TS0434,long,none,2.0,430.0,1389.4
+TS0434,long,none,2.0,435.0,1401.4
+TS0434,long,none,2.0,440.0,1419.2
+TS0434,long,none,2.0,445.0,1435.6
+TS0434,long,none,2.0,450.0,1439.2
+TS0434,long,none,2.0,455.0,1443.7
+TS0434,long,none,2.0,460.0,1463.8
+TS0434,long,none,2.0,465.0,1508.7
+TS0434,long,none,2.0,470.0,1566.7
+TS0434,long,none,2.0,475.0,1634.1
+TS0434,long,none,2.0,480.0,1768.6
+TS0435,long,none,3.0,20.0,2683.3
+TS0435,long,none,3.0,25.0,2288.7
+TS0435,long,none,3.0,30.0,2040.7
+TS0435,long,none,3.0,35.0,1861.6
+TS0435,long,none,3.0,40.0,1725.3
+TS0435,long,none,3.0,45.0,1628.1
+TS0435,long,none,3.0,50.0,1560.4
+TS0435,long,none,3.0,55.0,1536.2
+TS0435,long,none,3.0,60.0,1544.7
+TS0435,long,none,3.0,65.0,1567.3
+TS0435,long,none,3.0,70.0,1579.6
+TS0435,long,none,3.0,75.0,1586.2
+TS0435,long,none,3.0,80.0,1581.4
+TS0435,long,none,3.0,85.0,1575.6
+TS0435,long,none,3.0,90.0,1572.8
+TS0435,long,none,3.0,95.0,1571.9
+TS0435,long,none,3.0,100.0,1550.7
+TS0435,long,none,3.0,105.0,1517.5
+TS0435,long,none,3.0,110.0,1473.6
+TS0435,long,none,3.0,115.0,1426.1
+TS0435,long,none,3.0,120.0,1381.4
+TS0435,long,none,3.0,125.0,1342.0
+TS0435,long,none,3.0,130.0,1309.3
+TS0435,long,none,3.0,135.0,1288.9
+TS0435,long,none,3.0,140.0,1279.0
+TS0435,long,none,3.0,145.0,1279.8
+TS0435,long,none,3.0,150.0,1287.9
+TS0435,long,none,3.0,155.0,1296.9
+TS0435,long,none,3.0,160.0,1291.1
+TS0435,long,none,3.0,165.0,1277.9
+TS0435,long,none,3.0,170.0,1268.7
+TS0435,long,none,3.0,175.0,1274.8
+TS0435,long,none,3.0,180.0,1291.1
+TS0435,long,none,3.0,185.0,1316.7
+TS0435,long,none,3.0,190.0,1341.1
+TS0435,long,none,3.0,195.0,1358.7
+TS0435,long,none,3.0,200.0,1373.0
+TS0435,long,none,3.0,205.0,1389.6
+TS0435,long,none,3.0,210.0,1402.9
+TS0435,long,none,3.0,215.0,1408.6
+TS0435,long,none,3.0,220.0,1409.8
+TS0435,long,none,3.0,225.0,1406.6
+TS0435,long,none,3.0,230.0,1395.0
+TS0435,long,none,3.0,235.0,1381.1
+TS0435,long,none,3.0,240.0,1372.3
+TS0435,long,none,3.0,245.0,1371.4
+TS0435,long,none,3.0,250.0,1382.3
+TS0435,long,none,3.0,255.0,1402.7
+TS0435,long,none,3.0,260.0,1421.3
+TS0435,long,none,3.0,265.0,1432.2
+TS0435,long,none,3.0,270.0,1437.4
+TS0435,long,none,3.0,275.0,1443.7
+TS0435,long,none,3.0,280.0,1454.7
+TS0435,long,none,3.0,285.0,1471.8
+TS0435,long,none,3.0,290.0,1491.4
+TS0435,long,none,3.0,295.0,1504.6
+TS0435,long,none,3.0,300.0,1509.4
+TS0435,long,none,3.0,305.0,1509.0
+TS0435,long,none,3.0,310.0,1505.6
+TS0435,long,none,3.0,315.0,1507.4
+TS0435,long,none,3.0,320.0,1515.6
+TS0435,long,none,3.0,325.0,1526.0
+TS0435,long,none,3.0,330.0,1534.3
+TS0435,long,none,3.0,335.0,1539.4
+TS0435,long,none,3.0,340.0,1538.4
+TS0435,long,none,3.0,345.0,1532.5
+TS0435,long,none,3.0,350.0,1524.5
+TS0435,long,none,3.0,355.0,1518.3
+TS0435,long,none,3.0,360.0,1513.8
+TS0435,long,none,3.0,365.0,1506.1
+TS0435,long,none,3.0,370.0,1494.7
+TS0435,long,none,3.0,375.0,1483.1
+TS0435,long,none,3.0,380.0,1475.2
+TS0435,long,none,3.0,385.0,1472.3
+TS0435,long,none,3.0,390.0,1469.4
+TS0435,long,none,3.0,395.0,1467.1
+TS0435,long,none,3.0,400.0,1467.6
+TS0435,long,none,3.0,405.0,1470.3
+TS0435,long,none,3.0,410.0,1474.7
+TS0435,long,none,3.0,415.0,1477.2
+TS0435,long,none,3.0,420.0,1468.0
+TS0435,long,none,3.0,425.0,1451.7
+TS0435,long,none,3.0,430.0,1442.7
+TS0435,long,none,3.0,435.0,1442.0
+TS0435,long,none,3.0,440.0,1445.9
+TS0435,long,none,3.0,445.0,1448.3
+TS0435,long,none,3.0,450.0,1446.1
+TS0435,long,none,3.0,455.0,1439.9
+TS0435,long,none,3.0,460.0,1438.7
+TS0435,long,none,3.0,465.0,1445.0
+TS0435,long,none,3.0,470.0,1462.8
+TS0435,long,none,3.0,475.0,1494.7
+TS0435,long,none,3.0,480.0,1554.2
+TS0436,long,none,4.0,20.0,2829.7
+TS0436,long,none,4.0,25.0,2228.1
+TS0436,long,none,4.0,30.0,1884.1
+TS0436,long,none,4.0,35.0,1669.0
+TS0436,long,none,4.0,40.0,1556.9
+TS0436,long,none,4.0,45.0,1517.9
+TS0436,long,none,4.0,50.0,1526.5
+TS0436,long,none,4.0,55.0,1570.8
+TS0436,long,none,4.0,60.0,1638.6
+TS0436,long,none,4.0,65.0,1692.3
+TS0436,long,none,4.0,70.0,1710.8
+TS0436,long,none,4.0,75.0,1698.2
+TS0436,long,none,4.0,80.0,1651.9
+TS0436,long,none,4.0,85.0,1590.3
+TS0436,long,none,4.0,90.0,1544.5
+TS0436,long,none,4.0,95.0,1511.7
+TS0436,long,none,4.0,100.0,1487.1
+TS0436,long,none,4.0,105.0,1466.1
+TS0436,long,none,4.0,110.0,1442.1
+TS0436,long,none,4.0,115.0,1411.0
+TS0436,long,none,4.0,120.0,1379.3
+TS0436,long,none,4.0,125.0,1343.9
+TS0436,long,none,4.0,130.0,1308.7
+TS0436,long,none,4.0,135.0,1282.9
+TS0436,long,none,4.0,140.0,1272.1
+TS0436,long,none,4.0,145.0,1274.2
+TS0436,long,none,4.0,150.0,1285.6
+TS0436,long,none,4.0,155.0,1301.0
+TS0436,long,none,4.0,160.0,1301.8
+TS0436,long,none,4.0,165.0,1289.0
+TS0436,long,none,4.0,170.0,1280.8
+TS0436,long,none,4.0,175.0,1290.5
+TS0436,long,none,4.0,180.0,1313.9
+TS0436,long,none,4.0,185.0,1346.3
+TS0436,long,none,4.0,190.0,1374.7
+TS0436,long,none,4.0,195.0,1390.9
+TS0436,long,none,4.0,200.0,1397.9
+TS0436,long,none,4.0,205.0,1410.3
+TS0436,long,none,4.0,210.0,1426.3
+TS0436,long,none,4.0,215.0,1436.3
+TS0436,long,none,4.0,220.0,1446.6
+TS0436,long,none,4.0,225.0,1453.4
+TS0436,long,none,4.0,230.0,1451.3
+TS0436,long,none,4.0,235.0,1443.2
+TS0436,long,none,4.0,240.0,1437.4
+TS0436,long,none,4.0,245.0,1432.9
+TS0436,long,none,4.0,250.0,1430.5
+TS0436,long,none,4.0,255.0,1434.8
+TS0436,long,none,4.0,260.0,1442.9
+TS0436,long,none,4.0,265.0,1444.4
+TS0436,long,none,4.0,270.0,1445.8
+TS0436,long,none,4.0,275.0,1449.6
+TS0436,long,none,4.0,280.0,1455.6
+TS0436,long,none,4.0,285.0,1465.1
+TS0436,long,none,4.0,290.0,1479.6
+TS0436,long,none,4.0,295.0,1488.9
+TS0436,long,none,4.0,300.0,1495.5
+TS0436,long,none,4.0,305.0,1495.8
+TS0436,long,none,4.0,310.0,1491.9
+TS0436,long,none,4.0,315.0,1485.2
+TS0436,long,none,4.0,320.0,1483.9
+TS0436,long,none,4.0,325.0,1482.8
+TS0436,long,none,4.0,330.0,1481.5
+TS0436,long,none,4.0,335.0,1484.0
+TS0436,long,none,4.0,340.0,1482.0
+TS0436,long,none,4.0,345.0,1477.9
+TS0436,long,none,4.0,350.0,1481.8
+TS0436,long,none,4.0,355.0,1480.2
+TS0436,long,none,4.0,360.0,1482.0
+TS0436,long,none,4.0,365.0,1483.9
+TS0436,long,none,4.0,370.0,1484.2
+TS0436,long,none,4.0,375.0,1484.2
+TS0436,long,none,4.0,380.0,1486.9
+TS0436,long,none,4.0,385.0,1491.1
+TS0436,long,none,4.0,390.0,1493.5
+TS0436,long,none,4.0,395.0,1495.4
+TS0436,long,none,4.0,400.0,1492.6
+TS0436,long,none,4.0,405.0,1483.0
+TS0436,long,none,4.0,410.0,1471.8
+TS0436,long,none,4.0,415.0,1462.4
+TS0436,long,none,4.0,420.0,1456.9
+TS0436,long,none,4.0,425.0,1456.7
+TS0436,long,none,4.0,430.0,1457.8
+TS0436,long,none,4.0,435.0,1452.0
+TS0436,long,none,4.0,440.0,1443.3
+TS0436,long,none,4.0,445.0,1440.5
+TS0436,long,none,4.0,450.0,1444.6
+TS0436,long,none,4.0,455.0,1455.3
+TS0436,long,none,4.0,460.0,1467.0
+TS0436,long,none,4.0,465.0,1475.7
+TS0436,long,none,4.0,470.0,1484.4
+TS0436,long,none,4.0,475.0,1500.8
+TS0436,long,none,4.0,480.0,1532.7
+TS0437,long,none,6.0,20.0,
+TS0437,long,none,6.0,25.0,3741.6
+TS0437,long,none,6.0,30.0,2714.0
+TS0437,long,none,6.0,35.0,2209.1
+TS0437,long,none,6.0,40.0,1920.5
+TS0437,long,none,6.0,45.0,1760.6
+TS0437,long,none,6.0,50.0,1685.4
+TS0437,long,none,6.0,55.0,1668.9
+TS0437,long,none,6.0,60.0,1701.2
+TS0437,long,none,6.0,65.0,1761.5
+TS0437,long,none,6.0,70.0,1815.0
+TS0437,long,none,6.0,75.0,1850.9
+TS0437,long,none,6.0,80.0,1857.7
+TS0437,long,none,6.0,85.0,1834.5
+TS0437,long,none,6.0,90.0,1785.0
+TS0437,long,none,6.0,95.0,1729.5
+TS0437,long,none,6.0,100.0,1674.9
+TS0437,long,none,6.0,105.0,1634.3
+TS0437,long,none,6.0,110.0,1602.1
+TS0437,long,none,6.0,115.0,1568.1
+TS0437,long,none,6.0,120.0,1523.5
+TS0437,long,none,6.0,125.0,1472.0
+TS0437,long,none,6.0,130.0,1413.2
+TS0437,long,none,6.0,135.0,1354.9
+TS0437,long,none,6.0,140.0,1303.9
+TS0437,long,none,6.0,145.0,1269.5
+TS0437,long,none,6.0,150.0,1256.8
+TS0437,long,none,6.0,155.0,1267.6
+TS0437,long,none,6.0,160.0,1293.9
+TS0437,long,none,6.0,165.0,1321.2
+TS0437,long,none,6.0,170.0,1339.3
+TS0437,long,none,6.0,175.0,1347.0
+TS0437,long,none,6.0,180.0,1350.8
+TS0437,long,none,6.0,185.0,1358.5
+TS0437,long,none,6.0,190.0,1371.4
+TS0437,long,none,6.0,195.0,1384.9
+TS0437,long,none,6.0,200.0,1400.2
+TS0437,long,none,6.0,205.0,1414.5
+TS0437,long,none,6.0,210.0,1426.6
+TS0437,long,none,6.0,215.0,1437.7
+TS0437,long,none,6.0,220.0,1444.0
+TS0437,long,none,6.0,225.0,1442.4
+TS0437,long,none,6.0,230.0,1434.7
+TS0437,long,none,6.0,235.0,1434.1
+TS0437,long,none,6.0,240.0,1438.9
+TS0437,long,none,6.0,245.0,1446.2
+TS0437,long,none,6.0,250.0,1453.5
+TS0437,long,none,6.0,255.0,1459.4
+TS0437,long,none,6.0,260.0,1457.4
+TS0437,long,none,6.0,265.0,1454.8
+TS0437,long,none,6.0,270.0,1453.7
+TS0437,long,none,6.0,275.0,1452.9
+TS0437,long,none,6.0,280.0,1453.2
+TS0437,long,none,6.0,285.0,1457.6
+TS0437,long,none,6.0,290.0,1467.2
+TS0437,long,none,6.0,295.0,1473.6
+TS0437,long,none,6.0,300.0,1477.9
+TS0437,long,none,6.0,305.0,1479.8
+TS0437,long,none,6.0,310.0,1477.5
+TS0437,long,none,6.0,315.0,1469.3
+TS0437,long,none,6.0,320.0,1464.4
+TS0437,long,none,6.0,325.0,1464.1
+TS0437,long,none,6.0,330.0,1465.5
+TS0437,long,none,6.0,335.0,1468.1
+TS0437,long,none,6.0,340.0,1469.5
+TS0437,long,none,6.0,345.0,1467.1
+TS0437,long,none,6.0,350.0,1463.8
+TS0437,long,none,6.0,355.0,1462.7
+TS0437,long,none,6.0,360.0,1463.0
+TS0437,long,none,6.0,365.0,1465.8
+TS0437,long,none,6.0,370.0,1468.4
+TS0437,long,none,6.0,375.0,1469.9
+TS0437,long,none,6.0,380.0,1472.1
+TS0437,long,none,6.0,385.0,1478.1
+TS0437,long,none,6.0,390.0,1485.1
+TS0437,long,none,6.0,395.0,1491.3
+TS0437,long,none,6.0,400.0,1492.6
+TS0437,long,none,6.0,405.0,1490.4
+TS0437,long,none,6.0,410.0,1485.5
+TS0437,long,none,6.0,415.0,1481.5
+TS0437,long,none,6.0,420.0,1480.7
+TS0437,long,none,6.0,425.0,1480.4
+TS0437,long,none,6.0,430.0,1477.9
+TS0437,long,none,6.0,435.0,1473.1
+TS0437,long,none,6.0,440.0,1465.1
+TS0437,long,none,6.0,445.0,1458.5
+TS0437,long,none,6.0,450.0,1456.1
+TS0437,long,none,6.0,455.0,1455.1
+TS0437,long,none,6.0,460.0,1459.6
+TS0437,long,none,6.0,465.0,1466.9
+TS0437,long,none,6.0,470.0,1473.6
+TS0437,long,none,6.0,475.0,1481.2
+TS0437,long,none,6.0,480.0,1493.0
+TS0438,long,none,7.0,20.0,
+TS0438,long,none,7.0,25.0,4367.9
+TS0438,long,none,7.0,30.0,2927.2
+TS0438,long,none,7.0,35.0,2327.6
+TS0438,long,none,7.0,40.0,2002.6
+TS0438,long,none,7.0,45.0,1809.5
+TS0438,long,none,7.0,50.0,1710.4
+TS0438,long,none,7.0,55.0,1684.5
+TS0438,long,none,7.0,60.0,1716.4
+TS0438,long,none,7.0,65.0,1774.6
+TS0438,long,none,7.0,70.0,1822.1
+TS0438,long,none,7.0,75.0,1826.6
+TS0438,long,none,7.0,80.0,1799.8
+TS0438,long,none,7.0,85.0,1762.6
+TS0438,long,none,7.0,90.0,1730.1
+TS0438,long,none,7.0,95.0,1707.6
+TS0438,long,none,7.0,100.0,1693.4
+TS0438,long,none,7.0,105.0,1668.8
+TS0438,long,none,7.0,110.0,1633.0
+TS0438,long,none,7.0,115.0,1580.3
+TS0438,long,none,7.0,120.0,1526.6
+TS0438,long,none,7.0,125.0,1486.2
+TS0438,long,none,7.0,130.0,1455.7
+TS0438,long,none,7.0,135.0,1430.5
+TS0438,long,none,7.0,140.0,1398.4
+TS0438,long,none,7.0,145.0,1360.9
+TS0438,long,none,7.0,150.0,1325.3
+TS0438,long,none,7.0,155.0,1303.3
+TS0438,long,none,7.0,160.0,1298.4
+TS0438,long,none,7.0,165.0,1308.7
+TS0438,long,none,7.0,170.0,1323.1
+TS0438,long,none,7.0,175.0,1339.3
+TS0438,long,none,7.0,180.0,1355.2
+TS0438,long,none,7.0,185.0,1372.4
+TS0438,long,none,7.0,190.0,1382.3
+TS0438,long,none,7.0,195.0,1382.7
+TS0438,long,none,7.0,200.0,1382.2
+TS0438,long,none,7.0,205.0,1376.7
+TS0438,long,none,7.0,210.0,1380.9
+TS0438,long,none,7.0,215.0,1399.5
+TS0438,long,none,7.0,220.0,1432.2
+TS0438,long,none,7.0,225.0,1462.1
+TS0438,long,none,7.0,230.0,1476.1
+TS0438,long,none,7.0,235.0,1472.5
+TS0438,long,none,7.0,240.0,1464.6
+TS0438,long,none,7.0,245.0,1459.4
+TS0438,long,none,7.0,250.0,1461.0
+TS0438,long,none,7.0,255.0,1461.9
+TS0438,long,none,7.0,260.0,1464.0
+TS0438,long,none,7.0,265.0,1466.2
+TS0438,long,none,7.0,270.0,1466.3
+TS0438,long,none,7.0,275.0,1465.7
+TS0438,long,none,7.0,280.0,1465.2
+TS0438,long,none,7.0,285.0,1463.9
+TS0438,long,none,7.0,290.0,1464.0
+TS0438,long,none,7.0,295.0,1465.1
+TS0438,long,none,7.0,300.0,1467.4
+TS0438,long,none,7.0,305.0,1470.3
+TS0438,long,none,7.0,310.0,1470.3
+TS0438,long,none,7.0,315.0,1470.9
+TS0438,long,none,7.0,320.0,1470.3
+TS0438,long,none,7.0,325.0,1468.7
+TS0438,long,none,7.0,330.0,1469.5
+TS0438,long,none,7.0,335.0,1472.9
+TS0438,long,none,7.0,340.0,1475.9
+TS0438,long,none,7.0,345.0,1476.8
+TS0438,long,none,7.0,350.0,1476.1
+TS0438,long,none,7.0,355.0,1474.1
+TS0438,long,none,7.0,360.0,1473.0
+TS0438,long,none,7.0,365.0,1472.6
+TS0438,long,none,7.0,370.0,1473.8
+TS0438,long,none,7.0,375.0,1475.4
+TS0438,long,none,7.0,380.0,1476.3
+TS0438,long,none,7.0,385.0,1478.7
+TS0438,long,none,7.0,390.0,1482.0
+TS0438,long,none,7.0,395.0,1484.4
+TS0438,long,none,7.0,400.0,1484.2
+TS0438,long,none,7.0,405.0,1482.1
+TS0438,long,none,7.0,410.0,1479.1
+TS0438,long,none,7.0,415.0,1477.6
+TS0438,long,none,7.0,420.0,1477.5
+TS0438,long,none,7.0,425.0,1477.7
+TS0438,long,none,7.0,430.0,1476.3
+TS0438,long,none,7.0,435.0,1472.9
+TS0438,long,none,7.0,440.0,1469.3
+TS0438,long,none,7.0,445.0,1465.3
+TS0438,long,none,7.0,450.0,1462.6
+TS0438,long,none,7.0,455.0,1461.9
+TS0438,long,none,7.0,460.0,1463.6
+TS0438,long,none,7.0,465.0,1466.5
+TS0438,long,none,7.0,470.0,1470.4
+TS0438,long,none,7.0,475.0,1476.4
+TS0438,long,none,7.0,480.0,1484.5
+TS0439,long,none,8.0,20.0,
+TS0439,long,none,8.0,25.0,4341.8
+TS0439,long,none,8.0,30.0,2846.9
+TS0439,long,none,8.0,35.0,2282.2
+TS0439,long,none,8.0,40.0,2004.6
+TS0439,long,none,8.0,45.0,1853.9
+TS0439,long,none,8.0,50.0,1779.7
+TS0439,long,none,8.0,55.0,1759.6
+TS0439,long,none,8.0,60.0,1750.6
+TS0439,long,none,8.0,65.0,1734.8
+TS0439,long,none,8.0,70.0,1731.1
+TS0439,long,none,8.0,75.0,1727.1
+TS0439,long,none,8.0,80.0,1728.1
+TS0439,long,none,8.0,85.0,1737.3
+TS0439,long,none,8.0,90.0,1751.4
+TS0439,long,none,8.0,95.0,1751.2
+TS0439,long,none,8.0,100.0,1743.4
+TS0439,long,none,8.0,105.0,1711.5
+TS0439,long,none,8.0,110.0,1671.1
+TS0439,long,none,8.0,115.0,1641.3
+TS0439,long,none,8.0,120.0,1625.5
+TS0439,long,none,8.0,125.0,1610.9
+TS0439,long,none,8.0,130.0,1589.2
+TS0439,long,none,8.0,135.0,1540.9
+TS0439,long,none,8.0,140.0,1470.1
+TS0439,long,none,8.0,145.0,1399.6
+TS0439,long,none,8.0,150.0,1328.7
+TS0439,long,none,8.0,155.0,1281.0
+TS0439,long,none,8.0,160.0,1255.5
+TS0439,long,none,8.0,165.0,1247.8
+TS0439,long,none,8.0,170.0,1248.5
+TS0439,long,none,8.0,175.0,1283.7
+TS0439,long,none,8.0,180.0,1319.2
+TS0439,long,none,8.0,185.0,1347.7
+TS0439,long,none,8.0,190.0,1370.3
+TS0439,long,none,8.0,195.0,1386.6
+TS0439,long,none,8.0,200.0,1397.7
+TS0439,long,none,8.0,205.0,1403.5
+TS0439,long,none,8.0,210.0,1414.1
+TS0439,long,none,8.0,215.0,1425.9
+TS0439,long,none,8.0,220.0,1436.1
+TS0439,long,none,8.0,225.0,1448.8
+TS0439,long,none,8.0,230.0,1459.9
+TS0439,long,none,8.0,235.0,1464.1
+TS0439,long,none,8.0,240.0,1467.6
+TS0439,long,none,8.0,245.0,1469.1
+TS0439,long,none,8.0,250.0,1466.3
+TS0439,long,none,8.0,255.0,1461.2
+TS0439,long,none,8.0,260.0,1457.0
+TS0439,long,none,8.0,265.0,1456.4
+TS0439,long,none,8.0,270.0,1459.1
+TS0439,long,none,8.0,275.0,1463.6
+TS0439,long,none,8.0,280.0,1467.3
+TS0439,long,none,8.0,285.0,1468.7
+TS0439,long,none,8.0,290.0,1469.9
+TS0439,long,none,8.0,295.0,1470.0
+TS0439,long,none,8.0,300.0,1471.2
+TS0439,long,none,8.0,305.0,1472.6
+TS0439,long,none,8.0,310.0,1471.4
+TS0439,long,none,8.0,315.0,1469.5
+TS0439,long,none,8.0,320.0,1468.5
+TS0439,long,none,8.0,325.0,1467.8
+TS0439,long,none,8.0,330.0,1468.6
+TS0439,long,none,8.0,335.0,1469.6
+TS0439,long,none,8.0,340.0,1469.5
+TS0439,long,none,8.0,345.0,1469.7
+TS0439,long,none,8.0,350.0,1469.8
+TS0439,long,none,8.0,355.0,1469.0
+TS0439,long,none,8.0,360.0,1469.1
+TS0439,long,none,8.0,365.0,1469.8
+TS0439,long,none,8.0,370.0,1470.3
+TS0439,long,none,8.0,375.0,1471.5
+TS0439,long,none,8.0,380.0,1473.4
+TS0439,long,none,8.0,385.0,1475.1
+TS0439,long,none,8.0,390.0,1477.0
+TS0439,long,none,8.0,395.0,1478.5
+TS0439,long,none,8.0,400.0,1478.6
+TS0439,long,none,8.0,405.0,1478.3
+TS0439,long,none,8.0,410.0,1477.5
+TS0439,long,none,8.0,415.0,1476.3
+TS0439,long,none,8.0,420.0,1475.9
+TS0439,long,none,8.0,425.0,1476.0
+TS0439,long,none,8.0,430.0,1474.7
+TS0439,long,none,8.0,435.0,1471.8
+TS0439,long,none,8.0,440.0,1468.5
+TS0439,long,none,8.0,445.0,1465.5
+TS0439,long,none,8.0,450.0,1463.2
+TS0439,long,none,8.0,455.0,1463.0
+TS0439,long,none,8.0,460.0,1465.2
+TS0439,long,none,8.0,465.0,1467.7
+TS0439,long,none,8.0,470.0,1470.6
+TS0439,long,none,8.0,475.0,1476.1
+TS0439,long,none,8.0,480.0,1482.7
+TS0454,short,none,2.0,115.0,1428.6
+TS0454,short,none,2.0,120.0,1336.6
+TS0454,short,none,2.0,125.0,1283.6
+TS0454,short,none,2.0,130.0,1240.7
+TS0454,short,none,2.0,135.0,1208.0
+TS0454,short,none,2.0,140.0,1186.1
+TS0454,short,none,2.0,145.0,1181.4
+TS0454,short,none,2.0,150.0,1191.9
+TS0454,short,none,2.0,155.0,1214.8
+TS0454,short,none,2.0,160.0,1239.6
+TS0454,short,none,2.0,165.0,1248.5
+TS0454,short,none,2.0,170.0,1261.1
+TS0454,short,none,2.0,175.0,1255.9
+TS0454,short,none,2.0,180.0,1266.5
+TS0454,short,none,2.0,185.0,1264.0
+TS0454,short,none,2.0,190.0,1267.4
+TS0454,short,none,2.0,195.0,1269.5
+TS0454,short,none,2.0,200.0,1269.3
+TS0454,short,none,2.0,205.0,1260.3
+TS0454,short,none,2.0,210.0,1239.2
+TS0454,short,none,2.0,215.0,1211.6
+TS0454,short,none,2.0,220.0,1182.8
+TS0454,short,none,2.0,225.0,1160.7
+TS0454,short,none,2.0,230.0,1145.5
+TS0454,short,none,2.0,235.0,1136.2
+TS0454,short,none,2.0,240.0,1129.5
+TS0454,short,none,2.0,245.0,1115.9
+TS0454,short,none,2.0,250.0,1114.5
+TS0454,short,none,2.0,255.0,1126.4
+TS0454,short,none,2.0,260.0,1145.3
+TS0454,short,none,2.0,265.0,1175.4
+TS0454,short,none,2.0,270.0,1205.4
+TS0454,short,none,2.0,275.0,1218.6
+TS0454,short,none,2.0,280.0,1215.4
+TS0454,short,none,2.0,285.0,1203.1
+TS0454,short,none,2.0,290.0,1187.1
+TS0454,short,none,2.0,295.0,1163.9
+TS0454,short,none,2.0,300.0,1138.3
+TS0454,short,none,2.0,305.0,1117.7
+TS0454,short,none,2.0,310.0,1098.5
+TS0454,short,none,2.0,315.0,1077.3
+TS0454,short,none,2.0,320.0,1059.4
+TS0454,short,none,2.0,325.0,1040.2
+TS0454,short,none,2.0,330.0,1011.3
+TS0454,short,none,2.0,335.0,978.1
+TS0454,short,none,2.0,340.0,941.9
+TS0454,short,none,2.0,345.0,905.1
+TS0454,short,none,2.0,350.0,870.1
+TS0454,short,none,2.0,355.0,839.2
+TS0454,short,none,2.0,360.0,813.0
+TS0454,short,none,2.0,365.0,790.4
+TS0454,short,none,2.0,370.0,767.3
+TS0454,short,none,2.0,375.0,763.5
+TS0454,short,none,2.0,380.0,828.4
+TS0454,short,none,2.0,385.0,1063.0
+TS0455,short,none,3.0,115.0,1423.5
+TS0455,short,none,3.0,120.0,1358.7
+TS0455,short,none,3.0,125.0,1349.3
+TS0455,short,none,3.0,130.0,1351.2
+TS0455,short,none,3.0,135.0,1351.5
+TS0455,short,none,3.0,140.0,1346.1
+TS0455,short,none,3.0,145.0,1335.9
+TS0455,short,none,3.0,150.0,1322.0
+TS0455,short,none,3.0,155.0,1310.1
+TS0455,short,none,3.0,160.0,1319.7
+TS0455,short,none,3.0,165.0,1342.0
+TS0455,short,none,3.0,170.0,1371.9
+TS0455,short,none,3.0,175.0,1402.3
+TS0455,short,none,3.0,180.0,1421.9
+TS0455,short,none,3.0,185.0,1428.3
+TS0455,short,none,3.0,190.0,1429.9
+TS0455,short,none,3.0,195.0,1433.8
+TS0455,short,none,3.0,200.0,1432.0
+TS0455,short,none,3.0,205.0,1425.9
+TS0455,short,none,3.0,210.0,1412.7
+TS0455,short,none,3.0,215.0,1397.3
+TS0455,short,none,3.0,220.0,1375.4
+TS0455,short,none,3.0,225.0,1343.8
+TS0455,short,none,3.0,230.0,1296.0
+TS0455,short,none,3.0,235.0,1248.1
+TS0455,short,none,3.0,240.0,1208.9
+TS0455,short,none,3.0,245.0,1187.5
+TS0455,short,none,3.0,250.0,1182.3
+TS0455,short,none,3.0,255.0,1192.9
+TS0455,short,none,3.0,260.0,1212.3
+TS0455,short,none,3.0,265.0,1239.0
+TS0455,short,none,3.0,270.0,1263.5
+TS0455,short,none,3.0,275.0,1275.0
+TS0455,short,none,3.0,280.0,1272.3
+TS0455,short,none,3.0,285.0,1256.5
+TS0455,short,none,3.0,290.0,1236.9
+TS0455,short,none,3.0,295.0,1218.5
+TS0455,short,none,3.0,300.0,1201.2
+TS0455,short,none,3.0,305.0,1183.9
+TS0455,short,none,3.0,310.0,1168.0
+TS0455,short,none,3.0,315.0,1157.6
+TS0455,short,none,3.0,320.0,1143.2
+TS0455,short,none,3.0,325.0,1119.9
+TS0455,short,none,3.0,330.0,1090.9
+TS0455,short,none,3.0,335.0,1060.4
+TS0455,short,none,3.0,340.0,1037.5
+TS0455,short,none,3.0,345.0,1026.5
+TS0455,short,none,3.0,350.0,1023.5
+TS0455,short,none,3.0,355.0,1021.8
+TS0455,short,none,3.0,360.0,1013.8
+TS0455,short,none,3.0,365.0,991.9
+TS0455,short,none,3.0,370.0,958.6
+TS0455,short,none,3.0,375.0,918.3
+TS0455,short,none,3.0,380.0,881.6
+TS0455,short,none,3.0,385.0,942.3
+TS0456,short,none,4.0,115.0,1524.9
+TS0456,short,none,4.0,120.0,1499.9
+TS0456,short,none,4.0,125.0,1511.1
+TS0456,short,none,4.0,130.0,1533.1
+TS0456,short,none,4.0,135.0,1545.0
+TS0456,short,none,4.0,140.0,1542.4
+TS0456,short,none,4.0,145.0,1529.7
+TS0456,short,none,4.0,150.0,1504.7
+TS0456,short,none,4.0,155.0,1480.4
+TS0456,short,none,4.0,160.0,1459.0
+TS0456,short,none,4.0,165.0,1447.8
+TS0456,short,none,4.0,170.0,1446.8
+TS0456,short,none,4.0,175.0,1446.8
+TS0456,short,none,4.0,180.0,1450.3
+TS0456,short,none,4.0,185.0,1458.6
+TS0456,short,none,4.0,190.0,1463.6
+TS0456,short,none,4.0,195.0,1463.3
+TS0456,short,none,4.0,200.0,1455.4
+TS0456,short,none,4.0,205.0,1439.9
+TS0456,short,none,4.0,210.0,1419.2
+TS0456,short,none,4.0,215.0,1392.5
+TS0456,short,none,4.0,220.0,1362.0
+TS0456,short,none,4.0,225.0,1328.2
+TS0456,short,none,4.0,230.0,1293.1
+TS0456,short,none,4.0,235.0,1260.3
+TS0456,short,none,4.0,240.0,1241.6
+TS0456,short,none,4.0,245.0,1245.8
+TS0456,short,none,4.0,250.0,1253.7
+TS0456,short,none,4.0,255.0,1265.9
+TS0456,short,none,4.0,260.0,1276.9
+TS0456,short,none,4.0,265.0,1287.1
+TS0456,short,none,4.0,270.0,1288.5
+TS0456,short,none,4.0,275.0,1291.6
+TS0456,short,none,4.0,280.0,1297.2
+TS0456,short,none,4.0,285.0,1303.5
+TS0456,short,none,4.0,290.0,1303.6
+TS0456,short,none,4.0,295.0,1295.0
+TS0456,short,none,4.0,300.0,1280.0
+TS0456,short,none,4.0,305.0,1260.1
+TS0456,short,none,4.0,310.0,1243.2
+TS0456,short,none,4.0,315.0,1234.4
+TS0456,short,none,4.0,320.0,1231.8
+TS0456,short,none,4.0,325.0,1224.8
+TS0456,short,none,4.0,330.0,1205.3
+TS0456,short,none,4.0,335.0,1177.5
+TS0456,short,none,4.0,340.0,1147.5
+TS0456,short,none,4.0,345.0,1118.9
+TS0456,short,none,4.0,350.0,1092.5
+TS0456,short,none,4.0,355.0,1072.4
+TS0456,short,none,4.0,360.0,1058.5
+TS0456,short,none,4.0,365.0,1041.6
+TS0456,short,none,4.0,370.0,1015.6
+TS0456,short,none,4.0,375.0,978.9
+TS0456,short,none,4.0,380.0,932.1
+TS0456,short,none,4.0,385.0,928.0
+TS0457,short,none,6.0,115.0,1765.1
+TS0457,short,none,6.0,120.0,1692.8
+TS0457,short,none,6.0,125.0,1653.6
+TS0457,short,none,6.0,130.0,1626.5
+TS0457,short,none,6.0,135.0,1612.6
+TS0457,short,none,6.0,140.0,1613.1
+TS0457,short,none,6.0,145.0,1622.9
+TS0457,short,none,6.0,150.0,1631.1
+TS0457,short,none,6.0,155.0,1643.2
+TS0457,short,none,6.0,160.0,1657.1
+TS0457,short,none,6.0,165.0,1667.3
+TS0457,short,none,6.0,170.0,1677.8
+TS0457,short,none,6.0,175.0,1690.0
+TS0457,short,none,6.0,180.0,1695.9
+TS0457,short,none,6.0,185.0,1694.5
+TS0457,short,none,6.0,190.0,1669.7
+TS0457,short,none,6.0,195.0,1606.3
+TS0457,short,none,6.0,200.0,1519.7
+TS0457,short,none,6.0,205.0,1428.9
+TS0457,short,none,6.0,210.0,1348.6
+TS0457,short,none,6.0,215.0,1285.2
+TS0457,short,none,6.0,220.0,1244.1
+TS0457,short,none,6.0,225.0,1219.3
+TS0457,short,none,6.0,230.0,1210.1
+TS0457,short,none,6.0,235.0,1220.3
+TS0457,short,none,6.0,240.0,1244.3
+TS0457,short,none,6.0,245.0,1268.5
+TS0457,short,none,6.0,250.0,1287.2
+TS0457,short,none,6.0,255.0,1300.2
+TS0457,short,none,6.0,260.0,1311.0
+TS0457,short,none,6.0,265.0,1323.7
+TS0457,short,none,6.0,270.0,1340.8
+TS0457,short,none,6.0,275.0,1361.7
+TS0457,short,none,6.0,280.0,1374.9
+TS0457,short,none,6.0,285.0,1380.4
+TS0457,short,none,6.0,290.0,1380.6
+TS0457,short,none,6.0,295.0,1374.5
+TS0457,short,none,6.0,300.0,1365.5
+TS0457,short,none,6.0,305.0,1358.5
+TS0457,short,none,6.0,310.0,1351.7
+TS0457,short,none,6.0,315.0,1346.6
+TS0457,short,none,6.0,320.0,1338.2
+TS0457,short,none,6.0,325.0,1321.9
+TS0457,short,none,6.0,330.0,1304.0
+TS0457,short,none,6.0,335.0,1289.1
+TS0457,short,none,6.0,340.0,1275.0
+TS0457,short,none,6.0,345.0,1263.4
+TS0457,short,none,6.0,350.0,1251.0
+TS0457,short,none,6.0,355.0,1236.1
+TS0457,short,none,6.0,360.0,1221.7
+TS0457,short,none,6.0,365.0,1206.6
+TS0457,short,none,6.0,370.0,1182.2
+TS0457,short,none,6.0,375.0,1142.4
+TS0457,short,none,6.0,380.0,1078.3
+TS0457,short,none,6.0,385.0,985.1
+TS0458,short,none,7.0,115.0,1744.4
+TS0458,short,none,7.0,120.0,1702.5
+TS0458,short,none,7.0,125.0,1676.6
+TS0458,short,none,7.0,130.0,1653.1
+TS0458,short,none,7.0,135.0,1649.1
+TS0458,short,none,7.0,140.0,1664.9
+TS0458,short,none,7.0,145.0,1691.2
+TS0458,short,none,7.0,150.0,1711.2
+TS0458,short,none,7.0,155.0,1721.8
+TS0458,short,none,7.0,160.0,1724.2
+TS0458,short,none,7.0,165.0,1719.6
+TS0458,short,none,7.0,170.0,1721.9
+TS0458,short,none,7.0,175.0,1737.8
+TS0458,short,none,7.0,180.0,1758.0
+TS0458,short,none,7.0,185.0,1780.5
+TS0458,short,none,7.0,190.0,1793.5
+TS0458,short,none,7.0,195.0,1757.5
+TS0458,short,none,7.0,200.0,1682.5
+TS0458,short,none,7.0,205.0,1604.0
+TS0458,short,none,7.0,210.0,1517.9
+TS0458,short,none,7.0,215.0,1441.5
+TS0458,short,none,7.0,220.0,1378.5
+TS0458,short,none,7.0,225.0,1324.7
+TS0458,short,none,7.0,230.0,1277.5
+TS0458,short,none,7.0,235.0,1233.4
+TS0458,short,none,7.0,240.0,1199.9
+TS0458,short,none,7.0,245.0,1169.1
+TS0458,short,none,7.0,250.0,1175.1
+TS0458,short,none,7.0,255.0,1200.4
+TS0458,short,none,7.0,260.0,1223.7
+TS0458,short,none,7.0,265.0,1262.1
+TS0458,short,none,7.0,270.0,1293.2
+TS0458,short,none,7.0,275.0,1320.6
+TS0458,short,none,7.0,280.0,1350.5
+TS0458,short,none,7.0,285.0,1378.4
+TS0458,short,none,7.0,290.0,1396.0
+TS0458,short,none,7.0,295.0,1402.0
+TS0458,short,none,7.0,300.0,1397.8
+TS0458,short,none,7.0,305.0,1387.3
+TS0458,short,none,7.0,310.0,1374.2
+TS0458,short,none,7.0,315.0,1363.3
+TS0458,short,none,7.0,320.0,1357.0
+TS0458,short,none,7.0,325.0,1348.8
+TS0458,short,none,7.0,330.0,1334.4
+TS0458,short,none,7.0,335.0,1323.1
+TS0458,short,none,7.0,340.0,1311.7
+TS0458,short,none,7.0,345.0,1303.5
+TS0458,short,none,7.0,350.0,1298.2
+TS0458,short,none,7.0,355.0,1289.8
+TS0458,short,none,7.0,360.0,1278.7
+TS0458,short,none,7.0,365.0,1265.4
+TS0458,short,none,7.0,370.0,1243.3
+TS0458,short,none,7.0,375.0,1209.5
+TS0458,short,none,7.0,380.0,1158.4
+TS0458,short,none,7.0,385.0,1073.0
+TS0459,short,none,8.0,115.0,1722.5
+TS0459,short,none,8.0,120.0,1712.4
+TS0459,short,none,8.0,125.0,1719.6
+TS0459,short,none,8.0,130.0,1719.8
+TS0459,short,none,8.0,135.0,1715.4
+TS0459,short,none,8.0,140.0,1737.0
+TS0459,short,none,8.0,145.0,1773.6
+TS0459,short,none,8.0,150.0,1816.2
+TS0459,short,none,8.0,155.0,1854.8
+TS0459,short,none,8.0,160.0,1888.3
+TS0459,short,none,8.0,165.0,1924.2
+TS0459,short,none,8.0,170.0,1973.1
+TS0459,short,none,8.0,175.0,2033.7
+TS0459,short,none,8.0,180.0,2083.9
+TS0459,short,none,8.0,185.0,2144.7
+TS0459,short,none,8.0,190.0,2192.3
+TS0459,short,none,8.0,195.0,2178.9
+TS0459,short,none,8.0,200.0,2119.8
+TS0459,short,none,8.0,205.0,2032.3
+TS0459,short,none,8.0,210.0,1956.8
+TS0459,short,none,8.0,215.0,1865.8
+TS0459,short,none,8.0,220.0,1790.0
+TS0459,short,none,8.0,225.0,1730.0
+TS0459,short,none,8.0,230.0,1680.2
+TS0459,short,none,8.0,235.0,1627.6
+TS0459,short,none,8.0,240.0,1555.3
+TS0459,short,none,8.0,245.0,1451.1
+TS0459,short,none,8.0,250.0,1318.8
+TS0459,short,none,8.0,255.0,1162.7
+TS0459,short,none,8.0,260.0,1027.9
+TS0459,short,none,8.0,265.0,944.0
+TS0459,short,none,8.0,270.0,918.0
+TS0459,short,none,8.0,275.0,948.8
+TS0459,short,none,8.0,280.0,1015.1
+TS0459,short,none,8.0,285.0,1078.6
+TS0459,short,none,8.0,290.0,1152.6
+TS0459,short,none,8.0,295.0,1217.3
+TS0459,short,none,8.0,300.0,1270.6
+TS0459,short,none,8.0,305.0,1310.4
+TS0459,short,none,8.0,310.0,1334.8
+TS0459,short,none,8.0,315.0,1342.6
+TS0459,short,none,8.0,320.0,1344.8
+TS0459,short,none,8.0,325.0,1345.5
+TS0459,short,none,8.0,330.0,1342.9
+TS0459,short,none,8.0,335.0,1342.2
+TS0459,short,none,8.0,340.0,1339.3
+TS0459,short,none,8.0,345.0,1337.0
+TS0459,short,none,8.0,350.0,1335.8
+TS0459,short,none,8.0,355.0,1333.0
+TS0459,short,none,8.0,360.0,1321.6
+TS0459,short,none,8.0,365.0,1307.4
+TS0459,short,none,8.0,370.0,1289.0
+TS0459,short,none,8.0,375.0,1264.5
+TS0459,short,none,8.0,380.0,1222.8
+TS0459,short,none,8.0,385.0,1124.6
+TS0472,long,solid + boundary,2.0,20.0,1886.6
+TS0472,long,solid + boundary,2.0,25.0,1604.8
+TS0472,long,solid + boundary,2.0,30.0,1456.2
+TS0472,long,solid + boundary,2.0,35.0,1377.9
+TS0472,long,solid + boundary,2.0,40.0,1338.0
+TS0472,long,solid + boundary,2.0,45.0,1319.9
+TS0472,long,solid + boundary,2.0,50.0,1307.8
+TS0472,long,solid + boundary,2.0,55.0,1298.6
+TS0472,long,solid + boundary,2.0,60.0,1294.7
+TS0472,long,solid + boundary,2.0,65.0,1296.8
+TS0472,long,solid + boundary,2.0,70.0,1305.8
+TS0472,long,solid + boundary,2.0,75.0,1316.7
+TS0472,long,solid + boundary,2.0,80.0,1315.6
+TS0472,long,solid + boundary,2.0,85.0,1300.6
+TS0472,long,solid + boundary,2.0,90.0,1278.9
+TS0472,long,solid + boundary,2.0,95.0,1257.2
+TS0472,long,solid + boundary,2.0,100.0,1238.7
+TS0472,long,solid + boundary,2.0,105.0,1224.2
+TS0472,long,solid + boundary,2.0,110.0,1208.5
+TS0472,long,solid + boundary,2.0,115.0,1191.6
+TS0472,long,solid + boundary,2.0,120.0,1179.9
+TS0472,long,solid + boundary,2.0,125.0,1181.7
+TS0472,long,solid + boundary,2.0,130.0,1198.9
+TS0472,long,solid + boundary,2.0,135.0,1224.4
+TS0472,long,solid + boundary,2.0,140.0,1242.5
+TS0472,long,solid + boundary,2.0,145.0,1261.9
+TS0472,long,solid + boundary,2.0,150.0,1300.5
+TS0472,long,solid + boundary,2.0,155.0,1349.3
+TS0472,long,solid + boundary,2.0,160.0,1395.8
+TS0472,long,solid + boundary,2.0,165.0,1428.1
+TS0472,long,solid + boundary,2.0,170.0,1419.3
+TS0472,long,solid + boundary,2.0,175.0,1379.0
+TS0472,long,solid + boundary,2.0,180.0,1340.9
+TS0472,long,solid + boundary,2.0,185.0,1314.4
+TS0472,long,solid + boundary,2.0,190.0,1300.6
+TS0472,long,solid + boundary,2.0,195.0,1305.2
+TS0472,long,solid + boundary,2.0,200.0,1330.7
+TS0472,long,solid + boundary,2.0,205.0,1367.6
+TS0472,long,solid + boundary,2.0,210.0,1392.4
+TS0472,long,solid + boundary,2.0,215.0,1394.5
+TS0472,long,solid + boundary,2.0,220.0,1380.8
+TS0472,long,solid + boundary,2.0,225.0,1367.7
+TS0472,long,solid + boundary,2.0,230.0,1371.0
+TS0472,long,solid + boundary,2.0,235.0,1393.5
+TS0472,long,solid + boundary,2.0,240.0,1427.8
+TS0472,long,solid + boundary,2.0,245.0,1465.9
+TS0472,long,solid + boundary,2.0,250.0,1505.7
+TS0472,long,solid + boundary,2.0,255.0,1546.8
+TS0472,long,solid + boundary,2.0,260.0,1587.6
+TS0472,long,solid + boundary,2.0,265.0,1616.3
+TS0472,long,solid + boundary,2.0,270.0,1629.5
+TS0472,long,solid + boundary,2.0,275.0,1628.6
+TS0472,long,solid + boundary,2.0,280.0,1619.3
+TS0472,long,solid + boundary,2.0,285.0,1609.3
+TS0472,long,solid + boundary,2.0,290.0,1603.3
+TS0472,long,solid + boundary,2.0,295.0,1602.4
+TS0472,long,solid + boundary,2.0,300.0,1607.5
+TS0472,long,solid + boundary,2.0,305.0,1618.6
+TS0472,long,solid + boundary,2.0,310.0,1634.1
+TS0472,long,solid + boundary,2.0,315.0,1650.4
+TS0472,long,solid + boundary,2.0,320.0,1663.0
+TS0472,long,solid + boundary,2.0,325.0,1667.7
+TS0472,long,solid + boundary,2.0,330.0,1663.7
+TS0472,long,solid + boundary,2.0,335.0,1652.7
+TS0472,long,solid + boundary,2.0,340.0,1635.4
+TS0472,long,solid + boundary,2.0,345.0,1613.4
+TS0472,long,solid + boundary,2.0,350.0,1586.7
+TS0472,long,solid + boundary,2.0,355.0,1555.0
+TS0472,long,solid + boundary,2.0,360.0,1520.5
+TS0472,long,solid + boundary,2.0,365.0,1486.0
+TS0472,long,solid + boundary,2.0,370.0,1459.8
+TS0472,long,solid + boundary,2.0,375.0,1448.2
+TS0472,long,solid + boundary,2.0,380.0,1452.6
+TS0472,long,solid + boundary,2.0,385.0,1470.3
+TS0472,long,solid + boundary,2.0,390.0,1491.7
+TS0472,long,solid + boundary,2.0,395.0,1500.8
+TS0472,long,solid + boundary,2.0,400.0,1494.3
+TS0472,long,solid + boundary,2.0,405.0,1478.3
+TS0472,long,solid + boundary,2.0,410.0,1459.9
+TS0472,long,solid + boundary,2.0,415.0,1444.1
+TS0472,long,solid + boundary,2.0,420.0,1434.2
+TS0472,long,solid + boundary,2.0,425.0,1425.2
+TS0472,long,solid + boundary,2.0,430.0,1415.9
+TS0472,long,solid + boundary,2.0,435.0,1406.9
+TS0472,long,solid + boundary,2.0,440.0,1393.3
+TS0472,long,solid + boundary,2.0,445.0,1374.2
+TS0472,long,solid + boundary,2.0,450.0,1359.5
+TS0472,long,solid + boundary,2.0,455.0,1358.5
+TS0472,long,solid + boundary,2.0,460.0,1382.2
+TS0472,long,solid + boundary,2.0,465.0,1436.8
+TS0472,long,solid + boundary,2.0,470.0,1512.7
+TS0472,long,solid + boundary,2.0,475.0,1600.1
+TS0472,long,solid + boundary,2.0,480.0,1756.4
+TS0473,long,solid + boundary,3.0,20.0,2368.1
+TS0473,long,solid + boundary,3.0,25.0,1925.2
+TS0473,long,solid + boundary,3.0,30.0,1680.0
+TS0473,long,solid + boundary,3.0,35.0,1535.8
+TS0473,long,solid + boundary,3.0,40.0,1452.7
+TS0473,long,solid + boundary,3.0,45.0,1410.9
+TS0473,long,solid + boundary,3.0,50.0,1393.1
+TS0473,long,solid + boundary,3.0,55.0,1385.2
+TS0473,long,solid + boundary,3.0,60.0,1387.0
+TS0473,long,solid + boundary,3.0,65.0,1395.5
+TS0473,long,solid + boundary,3.0,70.0,1404.9
+TS0473,long,solid + boundary,3.0,75.0,1409.5
+TS0473,long,solid + boundary,3.0,80.0,1401.4
+TS0473,long,solid + boundary,3.0,85.0,1378.3
+TS0473,long,solid + boundary,3.0,90.0,1349.2
+TS0473,long,solid + boundary,3.0,95.0,1325.0
+TS0473,long,solid + boundary,3.0,100.0,1313.0
+TS0473,long,solid + boundary,3.0,105.0,1311.3
+TS0473,long,solid + boundary,3.0,110.0,1314.0
+TS0473,long,solid + boundary,3.0,115.0,1311.5
+TS0473,long,solid + boundary,3.0,120.0,1298.3
+TS0473,long,solid + boundary,3.0,125.0,1277.3
+TS0473,long,solid + boundary,3.0,130.0,1259.6
+TS0473,long,solid + boundary,3.0,135.0,1246.5
+TS0473,long,solid + boundary,3.0,140.0,1245.5
+TS0473,long,solid + boundary,3.0,145.0,1272.1
+TS0473,long,solid + boundary,3.0,150.0,1322.4
+TS0473,long,solid + boundary,3.0,155.0,1379.6
+TS0473,long,solid + boundary,3.0,160.0,1432.0
+TS0473,long,solid + boundary,3.0,165.0,1460.2
+TS0473,long,solid + boundary,3.0,170.0,1455.5
+TS0473,long,solid + boundary,3.0,175.0,1435.4
+TS0473,long,solid + boundary,3.0,180.0,1407.9
+TS0473,long,solid + boundary,3.0,185.0,1373.5
+TS0473,long,solid + boundary,3.0,190.0,1344.9
+TS0473,long,solid + boundary,3.0,195.0,1335.4
+TS0473,long,solid + boundary,3.0,200.0,1351.6
+TS0473,long,solid + boundary,3.0,205.0,1388.9
+TS0473,long,solid + boundary,3.0,210.0,1426.9
+TS0473,long,solid + boundary,3.0,215.0,1443.7
+TS0473,long,solid + boundary,3.0,220.0,1435.2
+TS0473,long,solid + boundary,3.0,225.0,1414.8
+TS0473,long,solid + boundary,3.0,230.0,1397.6
+TS0473,long,solid + boundary,3.0,235.0,1392.6
+TS0473,long,solid + boundary,3.0,240.0,1398.4
+TS0473,long,solid + boundary,3.0,245.0,1408.7
+TS0473,long,solid + boundary,3.0,250.0,1426.0
+TS0473,long,solid + boundary,3.0,255.0,1453.8
+TS0473,long,solid + boundary,3.0,260.0,1488.6
+TS0473,long,solid + boundary,3.0,265.0,1518.3
+TS0473,long,solid + boundary,3.0,270.0,1536.0
+TS0473,long,solid + boundary,3.0,275.0,1537.9
+TS0473,long,solid + boundary,3.0,280.0,1528.2
+TS0473,long,solid + boundary,3.0,285.0,1516.2
+TS0473,long,solid + boundary,3.0,290.0,1510.0
+TS0473,long,solid + boundary,3.0,295.0,1510.6
+TS0473,long,solid + boundary,3.0,300.0,1518.2
+TS0473,long,solid + boundary,3.0,305.0,1529.8
+TS0473,long,solid + boundary,3.0,310.0,1541.4
+TS0473,long,solid + boundary,3.0,315.0,1549.8
+TS0473,long,solid + boundary,3.0,320.0,1554.0
+TS0473,long,solid + boundary,3.0,325.0,1555.5
+TS0473,long,solid + boundary,3.0,330.0,1555.3
+TS0473,long,solid + boundary,3.0,335.0,1551.3
+TS0473,long,solid + boundary,3.0,340.0,1542.7
+TS0473,long,solid + boundary,3.0,345.0,1534.4
+TS0473,long,solid + boundary,3.0,350.0,1528.6
+TS0473,long,solid + boundary,3.0,355.0,1522.6
+TS0473,long,solid + boundary,3.0,360.0,1512.2
+TS0473,long,solid + boundary,3.0,365.0,1494.7
+TS0473,long,solid + boundary,3.0,370.0,1475.9
+TS0473,long,solid + boundary,3.0,375.0,1465.7
+TS0473,long,solid + boundary,3.0,380.0,1470.2
+TS0473,long,solid + boundary,3.0,385.0,1482.9
+TS0473,long,solid + boundary,3.0,390.0,1493.6
+TS0473,long,solid + boundary,3.0,395.0,1491.8
+TS0473,long,solid + boundary,3.0,400.0,1477.3
+TS0473,long,solid + boundary,3.0,405.0,1457.0
+TS0473,long,solid + boundary,3.0,410.0,1441.3
+TS0473,long,solid + boundary,3.0,415.0,1434.4
+TS0473,long,solid + boundary,3.0,420.0,1435.8
+TS0473,long,solid + boundary,3.0,425.0,1443.2
+TS0473,long,solid + boundary,3.0,430.0,1452.3
+TS0473,long,solid + boundary,3.0,435.0,1460.4
+TS0473,long,solid + boundary,3.0,440.0,1462.6
+TS0473,long,solid + boundary,3.0,445.0,1452.2
+TS0473,long,solid + boundary,3.0,450.0,1435.6
+TS0473,long,solid + boundary,3.0,455.0,1418.8
+TS0473,long,solid + boundary,3.0,460.0,1406.8
+TS0473,long,solid + boundary,3.0,465.0,1412.0
+TS0473,long,solid + boundary,3.0,470.0,1444.2
+TS0473,long,solid + boundary,3.0,475.0,1496.0
+TS0473,long,solid + boundary,3.0,480.0,1577.2
+TS0474,long,solid + boundary,4.0,20.0,2862.2
+TS0474,long,solid + boundary,4.0,25.0,2248.6
+TS0474,long,solid + boundary,4.0,30.0,1911.3
+TS0474,long,solid + boundary,4.0,35.0,1711.1
+TS0474,long,solid + boundary,4.0,40.0,1592.2
+TS0474,long,solid + boundary,4.0,45.0,1528.4
+TS0474,long,solid + boundary,4.0,50.0,1499.5
+TS0474,long,solid + boundary,4.0,55.0,1483.3
+TS0474,long,solid + boundary,4.0,60.0,1477.6
+TS0474,long,solid + boundary,4.0,65.0,1481.6
+TS0474,long,solid + boundary,4.0,70.0,1485.2
+TS0474,long,solid + boundary,4.0,75.0,1476.5
+TS0474,long,solid + boundary,4.0,80.0,1447.7
+TS0474,long,solid + boundary,4.0,85.0,1398.9
+TS0474,long,solid + boundary,4.0,90.0,1343.0
+TS0474,long,solid + boundary,4.0,95.0,1308.4
+TS0474,long,solid + boundary,4.0,100.0,1303.6
+TS0474,long,solid + boundary,4.0,105.0,1316.2
+TS0474,long,solid + boundary,4.0,110.0,1334.4
+TS0474,long,solid + boundary,4.0,115.0,1345.6
+TS0474,long,solid + boundary,4.0,120.0,1335.4
+TS0474,long,solid + boundary,4.0,125.0,1311.5
+TS0474,long,solid + boundary,4.0,130.0,1287.5
+TS0474,long,solid + boundary,4.0,135.0,1264.7
+TS0474,long,solid + boundary,4.0,140.0,1258.4
+TS0474,long,solid + boundary,4.0,145.0,1282.2
+TS0474,long,solid + boundary,4.0,150.0,1329.4
+TS0474,long,solid + boundary,4.0,155.0,1384.4
+TS0474,long,solid + boundary,4.0,160.0,1429.6
+TS0474,long,solid + boundary,4.0,165.0,1446.3
+TS0474,long,solid + boundary,4.0,170.0,1440.1
+TS0474,long,solid + boundary,4.0,175.0,1427.9
+TS0474,long,solid + boundary,4.0,180.0,1412.8
+TS0474,long,solid + boundary,4.0,185.0,1392.9
+TS0474,long,solid + boundary,4.0,190.0,1372.9
+TS0474,long,solid + boundary,4.0,195.0,1361.5
+TS0474,long,solid + boundary,4.0,200.0,1368.1
+TS0474,long,solid + boundary,4.0,205.0,1394.4
+TS0474,long,solid + boundary,4.0,210.0,1430.9
+TS0474,long,solid + boundary,4.0,215.0,1460.5
+TS0474,long,solid + boundary,4.0,220.0,1469.9
+TS0474,long,solid + boundary,4.0,225.0,1458.5
+TS0474,long,solid + boundary,4.0,230.0,1437.3
+TS0474,long,solid + boundary,4.0,235.0,1420.7
+TS0474,long,solid + boundary,4.0,240.0,1411.9
+TS0474,long,solid + boundary,4.0,245.0,1408.8
+TS0474,long,solid + boundary,4.0,250.0,1413.0
+TS0474,long,solid + boundary,4.0,255.0,1427.9
+TS0474,long,solid + boundary,4.0,260.0,1451.5
+TS0474,long,solid + boundary,4.0,265.0,1478.2
+TS0474,long,solid + boundary,4.0,270.0,1500.2
+TS0474,long,solid + boundary,4.0,275.0,1509.6
+TS0474,long,solid + boundary,4.0,280.0,1507.3
+TS0474,long,solid + boundary,4.0,285.0,1498.8
+TS0474,long,solid + boundary,4.0,290.0,1489.6
+TS0474,long,solid + boundary,4.0,295.0,1484.7
+TS0474,long,solid + boundary,4.0,300.0,1487.3
+TS0474,long,solid + boundary,4.0,305.0,1494.1
+TS0474,long,solid + boundary,4.0,310.0,1503.2
+TS0474,long,solid + boundary,4.0,315.0,1511.9
+TS0474,long,solid + boundary,4.0,320.0,1516.6
+TS0474,long,solid + boundary,4.0,325.0,1518.6
+TS0474,long,solid + boundary,4.0,330.0,1519.5
+TS0474,long,solid + boundary,4.0,335.0,1515.8
+TS0474,long,solid + boundary,4.0,340.0,1508.1
+TS0474,long,solid + boundary,4.0,345.0,1501.3
+TS0474,long,solid + boundary,4.0,350.0,1498.5
+TS0474,long,solid + boundary,4.0,355.0,1498.8
+TS0474,long,solid + boundary,4.0,360.0,1498.1
+TS0474,long,solid + boundary,4.0,365.0,1491.6
+TS0474,long,solid + boundary,4.0,370.0,1481.5
+TS0474,long,solid + boundary,4.0,375.0,1475.8
+TS0474,long,solid + boundary,4.0,380.0,1479.3
+TS0474,long,solid + boundary,4.0,385.0,1488.5
+TS0474,long,solid + boundary,4.0,390.0,1495.8
+TS0474,long,solid + boundary,4.0,395.0,1493.6
+TS0474,long,solid + boundary,4.0,400.0,1481.3
+TS0474,long,solid + boundary,4.0,405.0,1464.4
+TS0474,long,solid + boundary,4.0,410.0,1451.2
+TS0474,long,solid + boundary,4.0,415.0,1445.4
+TS0474,long,solid + boundary,4.0,420.0,1447.1
+TS0474,long,solid + boundary,4.0,425.0,1453.4
+TS0474,long,solid + boundary,4.0,430.0,1461.4
+TS0474,long,solid + boundary,4.0,435.0,1467.7
+TS0474,long,solid + boundary,4.0,440.0,1469.5
+TS0474,long,solid + boundary,4.0,445.0,1464.2
+TS0474,long,solid + boundary,4.0,450.0,1454.1
+TS0474,long,solid + boundary,4.0,455.0,1443.0
+TS0474,long,solid + boundary,4.0,460.0,1435.0
+TS0474,long,solid + boundary,4.0,465.0,1435.3
+TS0474,long,solid + boundary,4.0,470.0,1449.1
+TS0474,long,solid + boundary,4.0,475.0,1476.7
+TS0474,long,solid + boundary,4.0,480.0,1518.9
+TS0475,long,solid + boundary,6.0,20.0,5112.5
+TS0475,long,solid + boundary,6.0,25.0,3139.8
+TS0475,long,solid + boundary,6.0,30.0,2326.2
+TS0475,long,solid + boundary,6.0,35.0,1941.9
+TS0475,long,solid + boundary,6.0,40.0,1762.9
+TS0475,long,solid + boundary,6.0,45.0,1694.5
+TS0475,long,solid + boundary,6.0,50.0,1678.9
+TS0475,long,solid + boundary,6.0,55.0,1672.1
+TS0475,long,solid + boundary,6.0,60.0,1668.4
+TS0475,long,solid + boundary,6.0,65.0,1670.9
+TS0475,long,solid + boundary,6.0,70.0,1676.8
+TS0475,long,solid + boundary,6.0,75.0,1671.5
+TS0475,long,solid + boundary,6.0,80.0,1628.3
+TS0475,long,solid + boundary,6.0,85.0,1538.6
+TS0475,long,solid + boundary,6.0,90.0,1447.2
+TS0475,long,solid + boundary,6.0,95.0,1391.5
+TS0475,long,solid + boundary,6.0,100.0,1381.1
+TS0475,long,solid + boundary,6.0,105.0,1399.8
+TS0475,long,solid + boundary,6.0,110.0,1420.6
+TS0475,long,solid + boundary,6.0,115.0,1411.1
+TS0475,long,solid + boundary,6.0,120.0,1374.5
+TS0475,long,solid + boundary,6.0,125.0,1333.5
+TS0475,long,solid + boundary,6.0,130.0,1299.3
+TS0475,long,solid + boundary,6.0,135.0,1273.3
+TS0475,long,solid + boundary,6.0,140.0,1269.4
+TS0475,long,solid + boundary,6.0,145.0,1294.7
+TS0475,long,solid + boundary,6.0,150.0,1340.1
+TS0475,long,solid + boundary,6.0,155.0,1393.4
+TS0475,long,solid + boundary,6.0,160.0,1434.4
+TS0475,long,solid + boundary,6.0,165.0,1444.5
+TS0475,long,solid + boundary,6.0,170.0,1435.8
+TS0475,long,solid + boundary,6.0,175.0,1423.5
+TS0475,long,solid + boundary,6.0,180.0,1406.6
+TS0475,long,solid + boundary,6.0,185.0,1385.3
+TS0475,long,solid + boundary,6.0,190.0,1364.5
+TS0475,long,solid + boundary,6.0,195.0,1350.1
+TS0475,long,solid + boundary,6.0,200.0,1351.4
+TS0475,long,solid + boundary,6.0,205.0,1370.8
+TS0475,long,solid + boundary,6.0,210.0,1405.2
+TS0475,long,solid + boundary,6.0,215.0,1443.4
+TS0475,long,solid + boundary,6.0,220.0,1468.0
+TS0475,long,solid + boundary,6.0,225.0,1472.3
+TS0475,long,solid + boundary,6.0,230.0,1460.3
+TS0475,long,solid + boundary,6.0,235.0,1442.9
+TS0475,long,solid + boundary,6.0,240.0,1428.1
+TS0475,long,solid + boundary,6.0,245.0,1419.4
+TS0475,long,solid + boundary,6.0,250.0,1415.5
+TS0475,long,solid + boundary,6.0,255.0,1421.2
+TS0475,long,solid + boundary,6.0,260.0,1435.1
+TS0475,long,solid + boundary,6.0,265.0,1454.5
+TS0475,long,solid + boundary,6.0,270.0,1472.9
+TS0475,long,solid + boundary,6.0,275.0,1485.2
+TS0475,long,solid + boundary,6.0,280.0,1488.8
+TS0475,long,solid + boundary,6.0,285.0,1485.3
+TS0475,long,solid + boundary,6.0,290.0,1478.1
+TS0475,long,solid + boundary,6.0,295.0,1469.8
+TS0475,long,solid + boundary,6.0,300.0,1464.8
+TS0475,long,solid + boundary,6.0,305.0,1467.0
+TS0475,long,solid + boundary,6.0,310.0,1474.9
+TS0475,long,solid + boundary,6.0,315.0,1484.0
+TS0475,long,solid + boundary,6.0,320.0,1490.8
+TS0475,long,solid + boundary,6.0,325.0,1494.1
+TS0475,long,solid + boundary,6.0,330.0,1495.1
+TS0475,long,solid + boundary,6.0,335.0,1493.0
+TS0475,long,solid + boundary,6.0,340.0,1487.2
+TS0475,long,solid + boundary,6.0,345.0,1482.0
+TS0475,long,solid + boundary,6.0,350.0,1480.1
+TS0475,long,solid + boundary,6.0,355.0,1481.7
+TS0475,long,solid + boundary,6.0,360.0,1483.9
+TS0475,long,solid + boundary,6.0,365.0,1481.6
+TS0475,long,solid + boundary,6.0,370.0,1476.4
+TS0475,long,solid + boundary,6.0,375.0,1474.3
+TS0475,long,solid + boundary,6.0,380.0,1476.1
+TS0475,long,solid + boundary,6.0,385.0,1482.3
+TS0475,long,solid + boundary,6.0,390.0,1489.5
+TS0475,long,solid + boundary,6.0,395.0,1490.0
+TS0475,long,solid + boundary,6.0,400.0,1483.5
+TS0475,long,solid + boundary,6.0,405.0,1473.9
+TS0475,long,solid + boundary,6.0,410.0,1464.6
+TS0475,long,solid + boundary,6.0,415.0,1459.3
+TS0475,long,solid + boundary,6.0,420.0,1460.0
+TS0475,long,solid + boundary,6.0,425.0,1464.0
+TS0475,long,solid + boundary,6.0,430.0,1468.4
+TS0475,long,solid + boundary,6.0,435.0,1470.3
+TS0475,long,solid + boundary,6.0,440.0,1468.3
+TS0475,long,solid + boundary,6.0,445.0,1460.9
+TS0475,long,solid + boundary,6.0,450.0,1452.3
+TS0475,long,solid + boundary,6.0,455.0,1445.2
+TS0475,long,solid + boundary,6.0,460.0,1442.6
+TS0475,long,solid + boundary,6.0,465.0,1445.1
+TS0475,long,solid + boundary,6.0,470.0,1454.7
+TS0475,long,solid + boundary,6.0,475.0,1470.1
+TS0475,long,solid + boundary,6.0,480.0,1490.3
+TS0476,long,solid + boundary,7.0,20.0,
+TS0476,long,solid + boundary,7.0,25.0,3582.6
+TS0476,long,solid + boundary,7.0,30.0,2386.7
+TS0476,long,solid + boundary,7.0,35.0,1934.4
+TS0476,long,solid + boundary,7.0,40.0,1749.6
+TS0476,long,solid + boundary,7.0,45.0,1690.0
+TS0476,long,solid + boundary,7.0,50.0,1682.3
+TS0476,long,solid + boundary,7.0,55.0,1678.2
+TS0476,long,solid + boundary,7.0,60.0,1673.4
+TS0476,long,solid + boundary,7.0,65.0,1674.9
+TS0476,long,solid + boundary,7.0,70.0,1684.1
+TS0476,long,solid + boundary,7.0,75.0,1690.1
+TS0476,long,solid + boundary,7.0,80.0,1660.9
+TS0476,long,solid + boundary,7.0,85.0,1577.2
+TS0476,long,solid + boundary,7.0,90.0,1483.7
+TS0476,long,solid + boundary,7.0,95.0,1421.6
+TS0476,long,solid + boundary,7.0,100.0,1403.3
+TS0476,long,solid + boundary,7.0,105.0,1417.2
+TS0476,long,solid + boundary,7.0,110.0,1438.3
+TS0476,long,solid + boundary,7.0,115.0,1428.8
+TS0476,long,solid + boundary,7.0,120.0,1389.3
+TS0476,long,solid + boundary,7.0,125.0,1344.8
+TS0476,long,solid + boundary,7.0,130.0,1311.8
+TS0476,long,solid + boundary,7.0,135.0,1292.1
+TS0476,long,solid + boundary,7.0,140.0,1294.5
+TS0476,long,solid + boundary,7.0,145.0,1323.8
+TS0476,long,solid + boundary,7.0,150.0,1366.1
+TS0476,long,solid + boundary,7.0,155.0,1410.3
+TS0476,long,solid + boundary,7.0,160.0,1443.4
+TS0476,long,solid + boundary,7.0,165.0,1451.9
+TS0476,long,solid + boundary,7.0,170.0,1443.9
+TS0476,long,solid + boundary,7.0,175.0,1435.8
+TS0476,long,solid + boundary,7.0,180.0,1422.0
+TS0476,long,solid + boundary,7.0,185.0,1403.3
+TS0476,long,solid + boundary,7.0,190.0,1384.5
+TS0476,long,solid + boundary,7.0,195.0,1370.5
+TS0476,long,solid + boundary,7.0,200.0,1368.9
+TS0476,long,solid + boundary,7.0,205.0,1383.3
+TS0476,long,solid + boundary,7.0,210.0,1410.2
+TS0476,long,solid + boundary,7.0,215.0,1440.7
+TS0476,long,solid + boundary,7.0,220.0,1463.2
+TS0476,long,solid + boundary,7.0,225.0,1469.4
+TS0476,long,solid + boundary,7.0,230.0,1462.1
+TS0476,long,solid + boundary,7.0,235.0,1449.2
+TS0476,long,solid + boundary,7.0,240.0,1438.2
+TS0476,long,solid + boundary,7.0,245.0,1430.8
+TS0476,long,solid + boundary,7.0,250.0,1427.6
+TS0476,long,solid + boundary,7.0,255.0,1431.4
+TS0476,long,solid + boundary,7.0,260.0,1441.1
+TS0476,long,solid + boundary,7.0,265.0,1455.1
+TS0476,long,solid + boundary,7.0,270.0,1468.8
+TS0476,long,solid + boundary,7.0,275.0,1477.8
+TS0476,long,solid + boundary,7.0,280.0,1481.0
+TS0476,long,solid + boundary,7.0,285.0,1479.2
+TS0476,long,solid + boundary,7.0,290.0,1474.4
+TS0476,long,solid + boundary,7.0,295.0,1468.5
+TS0476,long,solid + boundary,7.0,300.0,1464.4
+TS0476,long,solid + boundary,7.0,305.0,1465.2
+TS0476,long,solid + boundary,7.0,310.0,1471.1
+TS0476,long,solid + boundary,7.0,315.0,1478.5
+TS0476,long,solid + boundary,7.0,320.0,1484.4
+TS0476,long,solid + boundary,7.0,325.0,1487.5
+TS0476,long,solid + boundary,7.0,330.0,1488.5
+TS0476,long,solid + boundary,7.0,335.0,1486.6
+TS0476,long,solid + boundary,7.0,340.0,1482.0
+TS0476,long,solid + boundary,7.0,345.0,1478.2
+TS0476,long,solid + boundary,7.0,350.0,1477.0
+TS0476,long,solid + boundary,7.0,355.0,1478.9
+TS0476,long,solid + boundary,7.0,360.0,1481.6
+TS0476,long,solid + boundary,7.0,365.0,1479.5
+TS0476,long,solid + boundary,7.0,370.0,1475.5
+TS0476,long,solid + boundary,7.0,375.0,1474.1
+TS0476,long,solid + boundary,7.0,380.0,1475.5
+TS0476,long,solid + boundary,7.0,385.0,1480.6
+TS0476,long,solid + boundary,7.0,390.0,1486.0
+TS0476,long,solid + boundary,7.0,395.0,1486.2
+TS0476,long,solid + boundary,7.0,400.0,1480.8
+TS0476,long,solid + boundary,7.0,405.0,1473.0
+TS0476,long,solid + boundary,7.0,410.0,1465.4
+TS0476,long,solid + boundary,7.0,415.0,1460.8
+TS0476,long,solid + boundary,7.0,420.0,1461.7
+TS0476,long,solid + boundary,7.0,425.0,1465.9
+TS0476,long,solid + boundary,7.0,430.0,1470.6
+TS0476,long,solid + boundary,7.0,435.0,1472.6
+TS0476,long,solid + boundary,7.0,440.0,1470.1
+TS0476,long,solid + boundary,7.0,445.0,1462.5
+TS0476,long,solid + boundary,7.0,450.0,1452.5
+TS0476,long,solid + boundary,7.0,455.0,1444.8
+TS0476,long,solid + boundary,7.0,460.0,1441.9
+TS0476,long,solid + boundary,7.0,465.0,1444.8
+TS0476,long,solid + boundary,7.0,470.0,1453.5
+TS0476,long,solid + boundary,7.0,475.0,1467.2
+TS0476,long,solid + boundary,7.0,480.0,1483.6
+TS0477,long,solid + boundary,8.0,20.0,
+TS0477,long,solid + boundary,8.0,25.0,3771.3
+TS0477,long,solid + boundary,8.0,30.0,2406.8
+TS0477,long,solid + boundary,8.0,35.0,1939.7
+TS0477,long,solid + boundary,8.0,40.0,1753.7
+TS0477,long,solid + boundary,8.0,45.0,1692.8
+TS0477,long,solid + boundary,8.0,50.0,1678.3
+TS0477,long,solid + boundary,8.0,55.0,1668.5
+TS0477,long,solid + boundary,8.0,60.0,1659.2
+TS0477,long,solid + boundary,8.0,65.0,1659.0
+TS0477,long,solid + boundary,8.0,70.0,1671.1
+TS0477,long,solid + boundary,8.0,75.0,1685.4
+TS0477,long,solid + boundary,8.0,80.0,1667.5
+TS0477,long,solid + boundary,8.0,85.0,1594.4
+TS0477,long,solid + boundary,8.0,90.0,1504.0
+TS0477,long,solid + boundary,8.0,95.0,1441.0
+TS0477,long,solid + boundary,8.0,100.0,1417.5
+TS0477,long,solid + boundary,8.0,105.0,1426.0
+TS0477,long,solid + boundary,8.0,110.0,1443.2
+TS0477,long,solid + boundary,8.0,115.0,1433.9
+TS0477,long,solid + boundary,8.0,120.0,1395.8
+TS0477,long,solid + boundary,8.0,125.0,1356.1
+TS0477,long,solid + boundary,8.0,130.0,1325.4
+TS0477,long,solid + boundary,8.0,135.0,1311.9
+TS0477,long,solid + boundary,8.0,140.0,1318.0
+TS0477,long,solid + boundary,8.0,145.0,1347.3
+TS0477,long,solid + boundary,8.0,150.0,1385.5
+TS0477,long,solid + boundary,8.0,155.0,1420.5
+TS0477,long,solid + boundary,8.0,160.0,1446.9
+TS0477,long,solid + boundary,8.0,165.0,1454.9
+TS0477,long,solid + boundary,8.0,170.0,1447.6
+TS0477,long,solid + boundary,8.0,175.0,1441.7
+TS0477,long,solid + boundary,8.0,180.0,1430.4
+TS0477,long,solid + boundary,8.0,185.0,1414.6
+TS0477,long,solid + boundary,8.0,190.0,1397.9
+TS0477,long,solid + boundary,8.0,195.0,1386.1
+TS0477,long,solid + boundary,8.0,200.0,1384.7
+TS0477,long,solid + boundary,8.0,205.0,1396.8
+TS0477,long,solid + boundary,8.0,210.0,1418.5
+TS0477,long,solid + boundary,8.0,215.0,1442.6
+TS0477,long,solid + boundary,8.0,220.0,1459.1
+TS0477,long,solid + boundary,8.0,225.0,1465.1
+TS0477,long,solid + boundary,8.0,230.0,1460.8
+TS0477,long,solid + boundary,8.0,235.0,1452.2
+TS0477,long,solid + boundary,8.0,240.0,1444.7
+TS0477,long,solid + boundary,8.0,245.0,1439.6
+TS0477,long,solid + boundary,8.0,250.0,1437.0
+TS0477,long,solid + boundary,8.0,255.0,1439.9
+TS0477,long,solid + boundary,8.0,260.0,1447.1
+TS0477,long,solid + boundary,8.0,265.0,1457.5
+TS0477,long,solid + boundary,8.0,270.0,1468.0
+TS0477,long,solid + boundary,8.0,275.0,1474.7
+TS0477,long,solid + boundary,8.0,280.0,1477.3
+TS0477,long,solid + boundary,8.0,285.0,1476.5
+TS0477,long,solid + boundary,8.0,290.0,1473.6
+TS0477,long,solid + boundary,8.0,295.0,1469.4
+TS0477,long,solid + boundary,8.0,300.0,1466.5
+TS0477,long,solid + boundary,8.0,305.0,1466.7
+TS0477,long,solid + boundary,8.0,310.0,1470.7
+TS0477,long,solid + boundary,8.0,315.0,1476.3
+TS0477,long,solid + boundary,8.0,320.0,1480.9
+TS0477,long,solid + boundary,8.0,325.0,1483.6
+TS0477,long,solid + boundary,8.0,330.0,1484.2
+TS0477,long,solid + boundary,8.0,335.0,1482.4
+TS0477,long,solid + boundary,8.0,340.0,1478.7
+TS0477,long,solid + boundary,8.0,345.0,1475.8
+TS0477,long,solid + boundary,8.0,350.0,1475.5
+TS0477,long,solid + boundary,8.0,355.0,1477.7
+TS0477,long,solid + boundary,8.0,360.0,1480.3
+TS0477,long,solid + boundary,8.0,365.0,1478.7
+TS0477,long,solid + boundary,8.0,370.0,1475.3
+TS0477,long,solid + boundary,8.0,375.0,1474.1
+TS0477,long,solid + boundary,8.0,380.0,1475.5
+TS0477,long,solid + boundary,8.0,385.0,1479.6
+TS0477,long,solid + boundary,8.0,390.0,1484.4
+TS0477,long,solid + boundary,8.0,395.0,1484.3
+TS0477,long,solid + boundary,8.0,400.0,1479.8
+TS0477,long,solid + boundary,8.0,405.0,1473.4
+TS0477,long,solid + boundary,8.0,410.0,1466.7
+TS0477,long,solid + boundary,8.0,415.0,1462.7
+TS0477,long,solid + boundary,8.0,420.0,1463.0
+TS0477,long,solid + boundary,8.0,425.0,1466.8
+TS0477,long,solid + boundary,8.0,430.0,1471.4
+TS0477,long,solid + boundary,8.0,435.0,1473.7
+TS0477,long,solid + boundary,8.0,440.0,1471.9
+TS0477,long,solid + boundary,8.0,445.0,1465.4
+TS0477,long,solid + boundary,8.0,450.0,1455.5
+TS0477,long,solid + boundary,8.0,455.0,1447.1
+TS0477,long,solid + boundary,8.0,460.0,1443.8
+TS0477,long,solid + boundary,8.0,465.0,1446.0
+TS0477,long,solid + boundary,8.0,470.0,1454.0
+TS0477,long,solid + boundary,8.0,475.0,1466.8
+TS0477,long,solid + boundary,8.0,480.0,1481.3
+TS0478,short,solid + boundary,2.0,115.0,1626.1
+TS0478,short,solid + boundary,2.0,120.0,1579.0
+TS0478,short,solid + boundary,2.0,125.0,1539.1
+TS0478,short,solid + boundary,2.0,130.0,1518.3
+TS0478,short,solid + boundary,2.0,135.0,1493.3
+TS0478,short,solid + boundary,2.0,140.0,1499.2
+TS0478,short,solid + boundary,2.0,145.0,1524.2
+TS0478,short,solid + boundary,2.0,150.0,1557.1
+TS0478,short,solid + boundary,2.0,155.0,1590.7
+TS0478,short,solid + boundary,2.0,160.0,1598.2
+TS0478,short,solid + boundary,2.0,165.0,1556.3
+TS0478,short,solid + boundary,2.0,170.0,1526.5
+TS0478,short,solid + boundary,2.0,175.0,1508.3
+TS0478,short,solid + boundary,2.0,180.0,1504.1
+TS0478,short,solid + boundary,2.0,185.0,1510.7
+TS0478,short,solid + boundary,2.0,190.0,1529.1
+TS0478,short,solid + boundary,2.0,195.0,1539.7
+TS0478,short,solid + boundary,2.0,200.0,1537.0
+TS0478,short,solid + boundary,2.0,205.0,1524.1
+TS0478,short,solid + boundary,2.0,210.0,1507.2
+TS0478,short,solid + boundary,2.0,215.0,1488.3
+TS0478,short,solid + boundary,2.0,220.0,1472.7
+TS0478,short,solid + boundary,2.0,225.0,1449.6
+TS0478,short,solid + boundary,2.0,230.0,1415.2
+TS0478,short,solid + boundary,2.0,235.0,1374.1
+TS0478,short,solid + boundary,2.0,240.0,1337.5
+TS0478,short,solid + boundary,2.0,245.0,1312.5
+TS0478,short,solid + boundary,2.0,250.0,1296.0
+TS0478,short,solid + boundary,2.0,255.0,1284.1
+TS0478,short,solid + boundary,2.0,260.0,1275.6
+TS0478,short,solid + boundary,2.0,265.0,1268.1
+TS0478,short,solid + boundary,2.0,270.0,1258.3
+TS0478,short,solid + boundary,2.0,275.0,1250.3
+TS0478,short,solid + boundary,2.0,280.0,1245.2
+TS0478,short,solid + boundary,2.0,285.0,1241.6
+TS0478,short,solid + boundary,2.0,290.0,1238.6
+TS0478,short,solid + boundary,2.0,295.0,1238.8
+TS0478,short,solid + boundary,2.0,300.0,1240.1
+TS0478,short,solid + boundary,2.0,305.0,1241.9
+TS0478,short,solid + boundary,2.0,310.0,1245.2
+TS0478,short,solid + boundary,2.0,315.0,1247.7
+TS0478,short,solid + boundary,2.0,320.0,1241.8
+TS0478,short,solid + boundary,2.0,325.0,1222.2
+TS0478,short,solid + boundary,2.0,330.0,1192.1
+TS0478,short,solid + boundary,2.0,335.0,1155.6
+TS0478,short,solid + boundary,2.0,340.0,1123.0
+TS0478,short,solid + boundary,2.0,345.0,1102.3
+TS0478,short,solid + boundary,2.0,350.0,1095.4
+TS0478,short,solid + boundary,2.0,355.0,1099.0
+TS0478,short,solid + boundary,2.0,360.0,1105.1
+TS0478,short,solid + boundary,2.0,365.0,1102.1
+TS0478,short,solid + boundary,2.0,370.0,1090.7
+TS0478,short,solid + boundary,2.0,375.0,1088.8
+TS0478,short,solid + boundary,2.0,380.0,1156.7
+TS0478,short,solid + boundary,2.0,385.0,1434.7
+TS0479,short,solid + boundary,3.0,115.0,1679.7
+TS0479,short,solid + boundary,3.0,120.0,1599.8
+TS0479,short,solid + boundary,3.0,125.0,1565.1
+TS0479,short,solid + boundary,3.0,130.0,1533.0
+TS0479,short,solid + boundary,3.0,135.0,1519.5
+TS0479,short,solid + boundary,3.0,140.0,1543.4
+TS0479,short,solid + boundary,3.0,145.0,1583.7
+TS0479,short,solid + boundary,3.0,150.0,1622.2
+TS0479,short,solid + boundary,3.0,155.0,1651.1
+TS0479,short,solid + boundary,3.0,160.0,1635.2
+TS0479,short,solid + boundary,3.0,165.0,1596.4
+TS0479,short,solid + boundary,3.0,170.0,1580.3
+TS0479,short,solid + boundary,3.0,175.0,1575.9
+TS0479,short,solid + boundary,3.0,180.0,1581.2
+TS0479,short,solid + boundary,3.0,185.0,1587.2
+TS0479,short,solid + boundary,3.0,190.0,1585.8
+TS0479,short,solid + boundary,3.0,195.0,1571.5
+TS0479,short,solid + boundary,3.0,200.0,1546.5
+TS0479,short,solid + boundary,3.0,205.0,1518.4
+TS0479,short,solid + boundary,3.0,210.0,1495.1
+TS0479,short,solid + boundary,3.0,215.0,1471.5
+TS0479,short,solid + boundary,3.0,220.0,1443.5
+TS0479,short,solid + boundary,3.0,225.0,1408.1
+TS0479,short,solid + boundary,3.0,230.0,1366.0
+TS0479,short,solid + boundary,3.0,235.0,1321.6
+TS0479,short,solid + boundary,3.0,240.0,1284.1
+TS0479,short,solid + boundary,3.0,245.0,1258.9
+TS0479,short,solid + boundary,3.0,250.0,1243.4
+TS0479,short,solid + boundary,3.0,255.0,1235.1
+TS0479,short,solid + boundary,3.0,260.0,1233.8
+TS0479,short,solid + boundary,3.0,265.0,1237.6
+TS0479,short,solid + boundary,3.0,270.0,1244.7
+TS0479,short,solid + boundary,3.0,275.0,1254.1
+TS0479,short,solid + boundary,3.0,280.0,1262.6
+TS0479,short,solid + boundary,3.0,285.0,1272.6
+TS0479,short,solid + boundary,3.0,290.0,1284.7
+TS0479,short,solid + boundary,3.0,295.0,1300.6
+TS0479,short,solid + boundary,3.0,300.0,1316.9
+TS0479,short,solid + boundary,3.0,305.0,1328.8
+TS0479,short,solid + boundary,3.0,310.0,1336.1
+TS0479,short,solid + boundary,3.0,315.0,1343.7
+TS0479,short,solid + boundary,3.0,320.0,1345.4
+TS0479,short,solid + boundary,3.0,325.0,1334.6
+TS0479,short,solid + boundary,3.0,330.0,1309.2
+TS0479,short,solid + boundary,3.0,335.0,1269.3
+TS0479,short,solid + boundary,3.0,340.0,1230.4
+TS0479,short,solid + boundary,3.0,345.0,1203.6
+TS0479,short,solid + boundary,3.0,350.0,1191.9
+TS0479,short,solid + boundary,3.0,355.0,1194.4
+TS0479,short,solid + boundary,3.0,360.0,1202.2
+TS0479,short,solid + boundary,3.0,365.0,1200.8
+TS0479,short,solid + boundary,3.0,370.0,1185.0
+TS0479,short,solid + boundary,3.0,375.0,1162.2
+TS0479,short,solid + boundary,3.0,380.0,1137.7
+TS0479,short,solid + boundary,3.0,385.0,1213.0
+TS0480,short,solid + boundary,4.0,115.0,1990.1
+TS0480,short,solid + boundary,4.0,120.0,1881.6
+TS0480,short,solid + boundary,4.0,125.0,1788.8
+TS0480,short,solid + boundary,4.0,130.0,1695.1
+TS0480,short,solid + boundary,4.0,135.0,1652.0
+TS0480,short,solid + boundary,4.0,140.0,1654.3
+TS0480,short,solid + boundary,4.0,145.0,1682.3
+TS0480,short,solid + boundary,4.0,150.0,1712.7
+TS0480,short,solid + boundary,4.0,155.0,1715.2
+TS0480,short,solid + boundary,4.0,160.0,1675.2
+TS0480,short,solid + boundary,4.0,165.0,1644.1
+TS0480,short,solid + boundary,4.0,170.0,1640.8
+TS0480,short,solid + boundary,4.0,175.0,1650.0
+TS0480,short,solid + boundary,4.0,180.0,1665.1
+TS0480,short,solid + boundary,4.0,185.0,1669.1
+TS0480,short,solid + boundary,4.0,190.0,1661.7
+TS0480,short,solid + boundary,4.0,195.0,1644.2
+TS0480,short,solid + boundary,4.0,200.0,1616.2
+TS0480,short,solid + boundary,4.0,205.0,1586.0
+TS0480,short,solid + boundary,4.0,210.0,1557.6
+TS0480,short,solid + boundary,4.0,215.0,1527.4
+TS0480,short,solid + boundary,4.0,220.0,1490.2
+TS0480,short,solid + boundary,4.0,225.0,1446.4
+TS0480,short,solid + boundary,4.0,230.0,1395.7
+TS0480,short,solid + boundary,4.0,235.0,1342.2
+TS0480,short,solid + boundary,4.0,240.0,1289.2
+TS0480,short,solid + boundary,4.0,245.0,1242.4
+TS0480,short,solid + boundary,4.0,250.0,1206.2
+TS0480,short,solid + boundary,4.0,255.0,1184.9
+TS0480,short,solid + boundary,4.0,260.0,1180.9
+TS0480,short,solid + boundary,4.0,265.0,1194.4
+TS0480,short,solid + boundary,4.0,270.0,1220.1
+TS0480,short,solid + boundary,4.0,275.0,1249.1
+TS0480,short,solid + boundary,4.0,280.0,1273.8
+TS0480,short,solid + boundary,4.0,285.0,1298.0
+TS0480,short,solid + boundary,4.0,290.0,1321.2
+TS0480,short,solid + boundary,4.0,295.0,1346.7
+TS0480,short,solid + boundary,4.0,300.0,1375.3
+TS0480,short,solid + boundary,4.0,305.0,1398.7
+TS0480,short,solid + boundary,4.0,310.0,1411.0
+TS0480,short,solid + boundary,4.0,315.0,1412.8
+TS0480,short,solid + boundary,4.0,320.0,1407.5
+TS0480,short,solid + boundary,4.0,325.0,1395.7
+TS0480,short,solid + boundary,4.0,330.0,1374.2
+TS0480,short,solid + boundary,4.0,335.0,1341.6
+TS0480,short,solid + boundary,4.0,340.0,1304.5
+TS0480,short,solid + boundary,4.0,345.0,1272.9
+TS0480,short,solid + boundary,4.0,350.0,1254.7
+TS0480,short,solid + boundary,4.0,355.0,1252.7
+TS0480,short,solid + boundary,4.0,360.0,1259.2
+TS0480,short,solid + boundary,4.0,365.0,1262.1
+TS0480,short,solid + boundary,4.0,370.0,1257.5
+TS0480,short,solid + boundary,4.0,375.0,1243.0
+TS0480,short,solid + boundary,4.0,380.0,1218.8
+TS0480,short,solid + boundary,4.0,385.0,1224.5
+TS0481,short,solid + boundary,6.0,115.0,2231.2
+TS0481,short,solid + boundary,6.0,120.0,2062.0
+TS0481,short,solid + boundary,6.0,125.0,1943.0
+TS0481,short,solid + boundary,6.0,130.0,1847.6
+TS0481,short,solid + boundary,6.0,135.0,1811.5
+TS0481,short,solid + boundary,6.0,140.0,1815.2
+TS0481,short,solid + boundary,6.0,145.0,1836.9
+TS0481,short,solid + boundary,6.0,150.0,1859.4
+TS0481,short,solid + boundary,6.0,155.0,1864.6
+TS0481,short,solid + boundary,6.0,160.0,1846.1
+TS0481,short,solid + boundary,6.0,165.0,1816.3
+TS0481,short,solid + boundary,6.0,170.0,1810.2
+TS0481,short,solid + boundary,6.0,175.0,1809.3
+TS0481,short,solid + boundary,6.0,180.0,1810.8
+TS0481,short,solid + boundary,6.0,185.0,1818.1
+TS0481,short,solid + boundary,6.0,190.0,1829.3
+TS0481,short,solid + boundary,6.0,195.0,1848.9
+TS0481,short,solid + boundary,6.0,200.0,1878.9
+TS0481,short,solid + boundary,6.0,205.0,1908.0
+TS0481,short,solid + boundary,6.0,210.0,1933.7
+TS0481,short,solid + boundary,6.0,215.0,1927.7
+TS0481,short,solid + boundary,6.0,220.0,1883.7
+TS0481,short,solid + boundary,6.0,225.0,1819.7
+TS0481,short,solid + boundary,6.0,230.0,1729.3
+TS0481,short,solid + boundary,6.0,235.0,1626.5
+TS0481,short,solid + boundary,6.0,240.0,1520.4
+TS0481,short,solid + boundary,6.0,245.0,1408.2
+TS0481,short,solid + boundary,6.0,250.0,1296.3
+TS0481,short,solid + boundary,6.0,255.0,1199.7
+TS0481,short,solid + boundary,6.0,260.0,1118.4
+TS0481,short,solid + boundary,6.0,265.0,1066.3
+TS0481,short,solid + boundary,6.0,270.0,1052.3
+TS0481,short,solid + boundary,6.0,275.0,1063.8
+TS0481,short,solid + boundary,6.0,280.0,1102.4
+TS0481,short,solid + boundary,6.0,285.0,1157.1
+TS0481,short,solid + boundary,6.0,290.0,1216.9
+TS0481,short,solid + boundary,6.0,295.0,1274.7
+TS0481,short,solid + boundary,6.0,300.0,1329.8
+TS0481,short,solid + boundary,6.0,305.0,1376.0
+TS0481,short,solid + boundary,6.0,310.0,1406.1
+TS0481,short,solid + boundary,6.0,315.0,1417.3
+TS0481,short,solid + boundary,6.0,320.0,1413.7
+TS0481,short,solid + boundary,6.0,325.0,1399.2
+TS0481,short,solid + boundary,6.0,330.0,1378.3
+TS0481,short,solid + boundary,6.0,335.0,1355.0
+TS0481,short,solid + boundary,6.0,340.0,1333.4
+TS0481,short,solid + boundary,6.0,345.0,1316.1
+TS0481,short,solid + boundary,6.0,350.0,1306.5
+TS0481,short,solid + boundary,6.0,355.0,1305.2
+TS0481,short,solid + boundary,6.0,360.0,1307.0
+TS0481,short,solid + boundary,6.0,365.0,1307.9
+TS0481,short,solid + boundary,6.0,370.0,1305.9
+TS0481,short,solid + boundary,6.0,375.0,1299.6
+TS0481,short,solid + boundary,6.0,380.0,1288.9
+TS0481,short,solid + boundary,6.0,385.0,1270.6
+TS0482,short,solid + boundary,7.0,115.0,2263.9
+TS0482,short,solid + boundary,7.0,120.0,2122.2
+TS0482,short,solid + boundary,7.0,125.0,2018.2
+TS0482,short,solid + boundary,7.0,130.0,1933.7
+TS0482,short,solid + boundary,7.0,135.0,1903.0
+TS0482,short,solid + boundary,7.0,140.0,1898.7
+TS0482,short,solid + boundary,7.0,145.0,1918.7
+TS0482,short,solid + boundary,7.0,150.0,1953.0
+TS0482,short,solid + boundary,7.0,155.0,1984.5
+TS0482,short,solid + boundary,7.0,160.0,1984.5
+TS0482,short,solid + boundary,7.0,165.0,1985.0
+TS0482,short,solid + boundary,7.0,170.0,1983.1
+TS0482,short,solid + boundary,7.0,175.0,1961.1
+TS0482,short,solid + boundary,7.0,180.0,1936.9
+TS0482,short,solid + boundary,7.0,185.0,1925.7
+TS0482,short,solid + boundary,7.0,190.0,1935.8
+TS0482,short,solid + boundary,7.0,195.0,1993.8
+TS0482,short,solid + boundary,7.0,200.0,2084.4
+TS0482,short,solid + boundary,7.0,205.0,2184.1
+TS0482,short,solid + boundary,7.0,210.0,2261.2
+TS0482,short,solid + boundary,7.0,215.0,2284.6
+TS0482,short,solid + boundary,7.0,220.0,2244.2
+TS0482,short,solid + boundary,7.0,225.0,2174.3
+TS0482,short,solid + boundary,7.0,230.0,2088.5
+TS0482,short,solid + boundary,7.0,235.0,2007.0
+TS0482,short,solid + boundary,7.0,240.0,1934.3
+TS0482,short,solid + boundary,7.0,245.0,1855.3
+TS0482,short,solid + boundary,7.0,250.0,1760.2
+TS0482,short,solid + boundary,7.0,255.0,1648.0
+TS0482,short,solid + boundary,7.0,260.0,1526.8
+TS0482,short,solid + boundary,7.0,265.0,1408.0
+TS0482,short,solid + boundary,7.0,270.0,1297.4
+TS0482,short,solid + boundary,7.0,275.0,1189.7
+TS0482,short,solid + boundary,7.0,280.0,1092.5
+TS0482,short,solid + boundary,7.0,285.0,1024.4
+TS0482,short,solid + boundary,7.0,290.0,994.7
+TS0482,short,solid + boundary,7.0,295.0,1004.5
+TS0482,short,solid + boundary,7.0,300.0,1049.1
+TS0482,short,solid + boundary,7.0,305.0,1114.1
+TS0482,short,solid + boundary,7.0,310.0,1179.2
+TS0482,short,solid + boundary,7.0,315.0,1234.3
+TS0482,short,solid + boundary,7.0,320.0,1275.1
+TS0482,short,solid + boundary,7.0,325.0,1296.6
+TS0482,short,solid + boundary,7.0,330.0,1296.7
+TS0482,short,solid + boundary,7.0,335.0,1283.0
+TS0482,short,solid + boundary,7.0,340.0,1265.8
+TS0482,short,solid + boundary,7.0,345.0,1253.0
+TS0482,short,solid + boundary,7.0,350.0,1248.1
+TS0482,short,solid + boundary,7.0,355.0,1248.9
+TS0482,short,solid + boundary,7.0,360.0,1250.1
+TS0482,short,solid + boundary,7.0,365.0,1250.8
+TS0482,short,solid + boundary,7.0,370.0,1250.8
+TS0482,short,solid + boundary,7.0,375.0,1248.6
+TS0482,short,solid + boundary,7.0,380.0,1243.4
+TS0482,short,solid + boundary,7.0,385.0,1230.3
+TS0483,short,solid + boundary,8.0,115.0,2304.3
+TS0483,short,solid + boundary,8.0,120.0,2206.7
+TS0483,short,solid + boundary,8.0,125.0,2133.6
+TS0483,short,solid + boundary,8.0,130.0,2055.0
+TS0483,short,solid + boundary,8.0,135.0,2002.5
+TS0483,short,solid + boundary,8.0,140.0,1985.1
+TS0483,short,solid + boundary,8.0,145.0,2003.5
+TS0483,short,solid + boundary,8.0,150.0,2045.9
+TS0483,short,solid + boundary,8.0,155.0,2088.1
+TS0483,short,solid + boundary,8.0,160.0,2101.7
+TS0483,short,solid + boundary,8.0,165.0,2109.9
+TS0483,short,solid + boundary,8.0,170.0,2125.8
+TS0483,short,solid + boundary,8.0,175.0,2138.3
+TS0483,short,solid + boundary,8.0,180.0,2122.4
+TS0483,short,solid + boundary,8.0,185.0,2079.3
+TS0483,short,solid + boundary,8.0,190.0,2037.1
+TS0483,short,solid + boundary,8.0,195.0,2063.2
+TS0483,short,solid + boundary,8.0,200.0,2176.0
+TS0483,short,solid + boundary,8.0,205.0,2349.6
+TS0483,short,solid + boundary,8.0,210.0,2524.4
+TS0483,short,solid + boundary,8.0,215.0,2602.7
+TS0483,short,solid + boundary,8.0,220.0,2548.0
+TS0483,short,solid + boundary,8.0,225.0,2417.4
+TS0483,short,solid + boundary,8.0,230.0,2298.7
+TS0483,short,solid + boundary,8.0,235.0,2205.8
+TS0483,short,solid + boundary,8.0,240.0,2140.2
+TS0483,short,solid + boundary,8.0,245.0,2091.0
+TS0483,short,solid + boundary,8.0,250.0,2042.4
+TS0483,short,solid + boundary,8.0,255.0,1981.4
+TS0483,short,solid + boundary,8.0,260.0,1907.4
+TS0483,short,solid + boundary,8.0,265.0,1825.9
+TS0483,short,solid + boundary,8.0,270.0,1744.0
+TS0483,short,solid + boundary,8.0,275.0,1671.2
+TS0483,short,solid + boundary,8.0,280.0,1613.4
+TS0483,short,solid + boundary,8.0,285.0,1564.1
+TS0483,short,solid + boundary,8.0,290.0,1508.1
+TS0483,short,solid + boundary,8.0,295.0,1428.9
+TS0483,short,solid + boundary,8.0,300.0,1309.9
+TS0483,short,solid + boundary,8.0,305.0,1177.9
+TS0483,short,solid + boundary,8.0,310.0,1083.5
+TS0483,short,solid + boundary,8.0,315.0,1040.3
+TS0483,short,solid + boundary,8.0,320.0,1042.1
+TS0483,short,solid + boundary,8.0,325.0,1072.4
+TS0483,short,solid + boundary,8.0,330.0,1103.4
+TS0483,short,solid + boundary,8.0,335.0,1112.3
+TS0483,short,solid + boundary,8.0,340.0,1106.9
+TS0483,short,solid + boundary,8.0,345.0,1101.4
+TS0483,short,solid + boundary,8.0,350.0,1101.8
+TS0483,short,solid + boundary,8.0,355.0,1104.8
+TS0483,short,solid + boundary,8.0,360.0,1102.7
+TS0483,short,solid + boundary,8.0,365.0,1099.0
+TS0483,short,solid + boundary,8.0,370.0,1096.6
+TS0483,short,solid + boundary,8.0,375.0,1096.9
+TS0483,short,solid + boundary,8.0,380.0,1100.2
+TS0483,short,solid + boundary,8.0,385.0,1102.6

@@ -36,3 +36,8 @@ runs/
 stats/
 *.mp4
 *.png
+
+# Unpublished laboratory records (this repository is public)
+analysis/**/experiment_traces.npz
+analysis/**/experiment_ringing.csv
+analysis/**/summary_experiment.csv
