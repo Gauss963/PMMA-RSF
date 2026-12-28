@@ -164,10 +164,14 @@ def main():
         elif n in planned:
             p = planned[n]; row = lsw_row(n, tomllib.loads(cp_case("restart", p["fault"], p["sigma_n"], p["mu_s"], p["mu_k"], p["dc_um"], p["damping"], p["h"], name)), "scripts/make_cp2800_cases.py")
             why = {"normal stress": "正向力掃描，摩擦係數同 T0242 條件", "damping check": "邊界阻尼對照", "D_c check": "Dc 對照", "mesh check": "0.5 mm 網格驗證", "mu_s range": f"μs {p['mu_s']:g}（範圍掃描，T0242 條件）", "mu_k range": f"μk {p['mu_k']:g}（範圍掃描，T0242 條件）",
-                   "D_c range": "範圍掃描，T0242 條件", "D_c range at the T0245 condition": "範圍掃描，T0245 條件", "D_c range at the T0244 condition": "範圍掃描，T0244 條件"}
+                   "D_c range": "範圍掃描，T0242 條件", "D_c range at the T0245 condition": "範圍掃描，T0245 條件", "D_c range at the T0244 condition": "範圍掃描，T0244 條件",
+                   "sigma_n scan": f"正向力掃描，Dc {p['dc_um']:g} µm，" + ("摩擦係數同 T0242 條件" if "T0242" in p["why"] else "實測摩擦係數（隨正向力改變）"),
+                   "D_c grows as the root of sigma_n": "Dc 隨正向力的平方根增加（6.94 MPa 為 9.3 µm），實測摩擦係數", "D_c grows with sigma_n": "Dc 隨正向力增加，實測摩擦係數", "0.5 mm": "0.5 mm 網格，實測摩擦係數"}
+            job = n + (59332 if n <= 507 else 59333 if n <= 527 else 59363) if n <= 600 else f"{59966 + 2 * (n - 601)} → {59967 + 2 * (n - 601)}"
+            if n in (506, 507): job = f"{job} → {n + 59458}"
             row.update({"系列": "LSW 新材料（Vp 2800、Vs 1400 m/s）", "這個模擬的重點": ("邊界阻尼 %g 倍；" % p["damping"] if "damping" in p["why"] else f"Dc {p['dc_um']:g} µm；" if "D_c" in p["why"] else f"{p['sigma_n']:g} MPa；") + ("短 fault；" if p["fault"] == "short" else "完整 fault；")
                         + why.get(p["why"].split(";")[0], p["why"].replace(" condition", " 條件（由荷重比反算 μ）")), "狀態": "排隊中",
-                        "事件數": str(p["events"]), "結果與備註": f"zinfandel job {n + (59332 if n <= 507 else 59333)}"})
+                        "事件數": str(p["events"]), "結果與備註": f"zinfandel job {job}"})
         else:
             f = RUNS / name / "ev1.toml"
             if not f.exists() or not any((RUNS / name).glob("ev*/.verified")):   # moved away: keep the earlier row

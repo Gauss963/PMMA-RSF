@@ -66,9 +66,28 @@ def slip_weakening():
         a.text(x + 2 * m, v0 + (0.4 if f == "long" else 0.3) * (v1 - v0), f"{v1 - v0:.0f} µs", fontsize=6, color=COL["sim", NAME[f]], ha="left" if f == "long" else "right", va="center"); bars(b, ok(med(q, "p", "slip_n")), lw=0.8, **marker("sim", NAME[f]))
     key(a, [("full fault: first dip of τ", F, None, "o", 0), ("short fault: first dip of τ", S, None, "s", 0), ("full fault: rupture front", F, "-", None, 0), ("short fault: rupture front", S, "-", None, 0)], loc="upper left", ncol=2); a.set(xlim=(100, 325), ylim=(0, 300), xlabel=POS, ylabel=NUC, title="6–8 MPa")
     key(b, [FULL, SHORT], loc="upper right"); b.set(xlim=(100, 325), ylim=(0, 14), xlabel=POS, ylabel="Slip at the first dip / σ$_n$ (µm/MPa)", title="6–8 MPa")
-    a = ax[1, 1]; q = D[D.y.between(200, 290)]; b = q.groupby(["fault", "sigma_n", q.y // 12.5])[["local_sn", "rate_n", "lag_us", "slip_n"]].median(); R = (b.xs("short", level="fault") / b.xs("long", level="fault")).quantile([0, .5, 1]); print(R.round(2).to_string()); a.axhline(1, color=INK, lw=0.6)
-    for x, (lo, m, hi) in enumerate(R.T.values): a.vlines(x, 1, m, color=RULE, lw=0.8, zorder=1); a.errorbar(x, m, yerr=[[m - lo], [hi - m]], marker="D", ms=4, color=INK, elinewidth=0.8); a.text(x + 0.12, m, f"{m:.2f}", fontsize=6, va="center")
-    key(a, [("median, and range over position and σ$_n$", INK, "-", "D", 1), ("no difference", INK, "-", None, 0)], loc="upper left"); a.set(xlim=(-0.5, 3.5), ylim=(0.4, 2.6), xticks=range(4), ylabel="Short fault / full fault", title="Same position (200–290 mm), 6–8 MPa"); a.set_xticklabels(("local normal\nstress", "slip rate", "time from front\nto dip", "slip at\nthe dip")); a.tick_params(axis="x", length=0); return fig, ax
+    a = ax[1, 1]; a.axhline(1, color=INK, lw=0.6); cols = ["local_sn", "rate_n", "lag_us", "slip_n"]
+    for by, lo, hi, dx, fill in (("y", 200, 290, -0.13, INK), ("distance", 125, 190, 0.13, "white")):
+        q = D[D[by].between(lo, hi)]; b = q.groupby(["fault", "sigma_n", q[by] // 12.5])[cols].median(); R = (b.xs("short", level="fault") / b.xs("long", level="fault")).quantile([0, .5, 1]); print(by, R.round(2).to_dict())
+        for x, (v0, m, v1) in enumerate(R.T.values): a.errorbar(x + dx, m, yerr=[[m - v0], [v1 - m]], marker="D", ms=4, color=INK, mfc=fill, mew=0.8, elinewidth=0.8); a.text(x + dx + (-0.08 if dx < 0 else 0.08), m + (0.05 if 0.97 < m < 1.03 else 0), f"{m:.2f}", fontsize=6, va="center", ha="right" if dx < 0 else "left")
+    key(a, [("same position, 200–290 mm", INK, None, "D", 1), ("same distance from the loading end, 125–190 mm", INK, None, "D", 0)], loc="upper left"); a.set(xlim=(-0.5, 3.5), ylim=(0.4, 2.4), xticks=range(4), ylabel="Short fault / full fault", title="6–8 MPa; median, and range over position and σ$_n$"); a.set_xticklabels(("local normal\nstress", "slip rate", "time from front\nto dip", "slip at\nthe dip")); a.tick_params(axis="x", length=0); return fig, ax
+
+
+def wave_and_swing():
+    Z = np.load(HERE / "wave_and_swing.npz"); D = pd.read_csv(HERE / "first_dip.csv"); D = D[D.sigma_n >= 6]; Gz = pd.read_csv(HERE / "gauges.csv"); fig, ax = panels(2); OFF, W = 14, 145.0; sat = "#8c8c88"
+    cmap = LinearSegmentedColormap.from_list("rot", ("#6b4a1f", "#c9a66b", "#ffffff", "#8c8c88", "#2f2f2d")); a = ax[0, 0]; tb = float(Z["curl_t_b"]); a.pcolormesh(Z["gy"], Z["gx"], Z["curl_b"].T, cmap=cmap, vmin=-0.8, vmax=0.8, shading="nearest", rasterized=True)
+    a.plot([0, 550], [200, 200], color=F, lw=0.9); r = CS * (tb + OFF); y = np.linspace(0, 330, 200); x = 200 + 2 * W - np.sqrt(np.maximum(r ** 2 - y ** 2, 0)); k = (x < 345) & (x > 0); a.plot(y[k], x[k], color=INK, lw=0.9, ls=DASH)
+    q = D[(D.fault == "long") & D.y.between(150, 285)]; m = q.groupby("y").dip_us.median(); yd = np.interp(tb, m.values, m.index); a.plot(yd, 200, ls="none", zorder=5, **marker("sim", "full", 4.5)); print(f"snapshot {tb:.0f} us, dip at y {yd:.0f} mm, predicted front at {np.sqrt(r ** 2 - (2 * W) ** 2):.0f} mm"); a.axhline(345, color=RULE, lw=0.5)
+    key(a, [("predicted S wave, reflected at the far side", INK, DASH, None, 0), ("fault", F, "-", None, 0), ("first dip of τ at this time", F, None, "o", 0)], loc="upper left", ncol=2); a.text(545, 330, "stationary block", fontsize=6, color=MUTED, ha="right", va="top"); a.text(490, 10, "moving block", fontsize=6, color=MUTED, ha="right"); a.set(xlim=(0, 550), ylim=(0, 440), yticks=(0, 100, 200, 300), xlabel=POS, ylabel="Position across the blocks (mm)", title=f"Rotation (S waves), full fault, 8 MPa, {tb:.0f} µs")
+    a = ax[0, 1]; t, S_, x = Z["section_t_full"], Z["section_full"], Z["x"]; tg = np.arange(70, 320, 3.0); V = np.array([np.interp(tg, t, S_[:, k]) for k in range(len(x))]); a.pcolormesh(tg, x - 200, 100 * V, cmap=cmap, vmin=-6, vmax=6, shading="nearest", rasterized=True); a.axhline(0, color=F, lw=0.9); d = float(np.interp(200, m.index, m.values)); sx = np.sqrt(1 / CS ** 2 - 1 / 3.05 ** 2); s = np.array([-150, 130.0]); a.plot(d - s * sx, s, color=INK, lw=0.9, ls=DASH); a.plot(d, 0, ls="none", zorder=5, **marker("sim", "full", 4.5))
+    a.text(315, 140, "stationary block", fontsize=6, color=MUTED, ha="right", va="top"); a.text(315, -195, "moving block", fontsize=6, color=MUTED, ha="right"); key(a, [("S wave, 1,668 m/s", INK, DASH, None, 0), ("fault", F, "-", None, 0), ("first dip of τ", F, None, "o", 0), ("less normal stress", sat, "-", None, 0), ("more normal stress", "#c9a66b", "-", None, 0)], loc="upper left", ncol=3); a.set(xlim=(70, 320), ylim=(-200, 245), yticks=(-200, -100, 0, 100), xlabel=NUC, ylabel="Distance from the fault (mm)", title="Change of normal stress at 200 mm, full fault, 6–8 MPa")
+    a, b = ax[1, 0], ax[1, 1]; a.axhline(0, color=RULE, lw=0.5, zorder=0); c = np.arange(-50, 1090, 15.0)
+    for f in ("long", "short"):
+        B_, col = Z[f"block_{NAME[f]}"], COL["sim", NAME[f]]; v = np.array([B_[np.abs(B_[:, 0] - u) < 20, 1].mean() for u in c]); a.plot(c, v, color=col); i = np.flatnonzero((v[:-1] > 0) & (v[1:] <= 0) & (c[:-1] > 500))[0]; t0 = c[i] + 15 * v[i] / (v[i] - v[i + 1]); stop = Gz[(Gz.fault == f) & (Gz.y < 340)].arrest.median(); print(f, "block stops", round(t0), "slip stops", round(stop))
+        z = load(RUN[f]); grid = np.arange(-50, 1090.0); T = np.median([np.mean([np.interp(grid, 1e3 * z[f"ev{n}__t"], lp(w * np.sign(w[250]), 20e3)) for w in z[f"ev{n}__tau"]], 0) for n in events(z)], 0); b.plot(grid, T, color=col); k = np.argmin(np.where(grid > 500, T, 9)); b.plot(grid[k], T[k], ls="none", zorder=5, **marker("sim", NAME[f], 4.5)); print("  lowest gauge mean", grid[k])
+        for g in (a, b): g.axvline(stop, ymax=0.72, color=col, lw=0.8, ls=DOT, zorder=0); g.axvline(t0, ymax=0.72, color=col, lw=0.8, ls=DASH, zorder=0)
+    own = lambda n, m1: [(f"full fault{n}", F, "-", m1 and "o", 0), (f"short fault{n}", S, "-", m1 and "s", 0), ("slip stops", INK, DOT, None, 0), ("block stops", INK, DASH, None, 0)]
+    key(a, own("", None), loc="upper left", ncol=2); a.set(xlim=(-50, 1080), ylim=(-25, 85), xlabel=NUC, ylabel="Mean velocity of the block / σ$_n$ (mm/s/MPa)", title="Moving block, 6–8 MPa"); key(b, own(", lowest marked", 1), loc="upper right", ncol=2); b.set(xlim=(-50, 1080), ylim=(0.1, 0.42), xlabel=NUC, ylabel="τ 1 mm from the fault / σ$_n$", title="Mean of the gauges, 7 MPa"); return fig, ax
 
 
 def overshoot_timing():
@@ -124,6 +143,6 @@ def experiment_lowest_tau():
 
 
 if __name__ == "__main__":
-    for make in (slip_rate_xt, gauge_records, slip_weakening, overshoot_timing, overshoot_experiment, experiment_lowest_tau):
+    for make in (slip_rate_xt, gauge_records, slip_weakening, wave_and_swing, overshoot_timing, overshoot_experiment, experiment_lowest_tau):
         if len(sys.argv) == 2 or make.__name__ in sys.argv[2:]:
             fig, ax = make(); letters(ax.flat, dx=-0.12); save(fig, HERE / make.__name__); print(make.__name__)

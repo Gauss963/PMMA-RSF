@@ -29,6 +29,18 @@ def friction(before, after, a=None, b=None):
     return round(mu_k + d, 3), round(mu_k, 3)
 
 
+def friction_at(sigma):
+    """mu_s, mu_k at any sigma_n: straight lines between the three tests, constant outside them."""
+    pts = sorted((v[0], friction(*v[1:])) for v in TESTS.values())
+    if sigma <= pts[0][0]:
+        return pts[0][1]
+    for (s0, m0), (s1, m1) in zip(pts, pts[1:]):
+        if sigma <= s1:
+            w = (sigma - s0) / (s1 - s0)
+            return tuple(round(a + w * (b - a), 3) for a, b in zip(m0, m1))
+    return pts[-1][1]
+
+
 def case(kind, fault, sigma, mu_s, mu_k, dc_um, damping, h=1.0, name="", window_ms=None):
     """TOML text; kind is ev1 or restart, sigma the mean normal stress on the fault."""
     text = (ROOT / f"cases/sn_sweep_kt10/lsw_q4_h1_fillet4ref05_gap4_sn7_rate20_{kind}.toml").read_text()
@@ -64,7 +76,7 @@ def case(kind, fault, sigma, mu_s, mu_k, dc_um, damping, h=1.0, name="", window_
 
 
 def run_list():
-    """(run number, fault, sigma_n, before, after, D_c, damping, h, events, why)."""
+    """One dict per run. The platen gap (4 mm) and the fillet (R = 4 mm) are the same in all of them."""
     runs, n = [], 484
     def add(why, fault, sigma, test, dc=DC, damping=None, h=1.0, events=8, **ab):
         nonlocal n
@@ -83,7 +95,7 @@ def run_list():
     for dc in (6.5, 12.0):
         add("D_c check", "full", 6.94, "T0242", dc=dc)
     for f in ("full", "short"):
-        add("mesh check", f, 6.94, "T0242", h=0.5, events=5)
+        add("mesh check", f, 6.94, "T0242", h=0.5, events=8)      # 5 at first; a chained job adds 6-8
 
     # Wider ranges around the T0242 condition (0.633/0.342, 9.3 um), five events each: A and B are uncertain (the 4 mm check
     # drifts to 0.45/0.30), the supershear limit is an estimate, and a slow short rupture can last as long as a fast long one.
@@ -101,6 +113,44 @@ def run_list():
         wide("D_c range", f, "T0242", dc=dc)
     for test, f, dc in (("T0245", "full", 6.5), ("T0245", "short", 6.5), ("T0245", "full", 5.0), ("T0244", "full", 5.0)):
         wide(f"D_c range at the {test} condition", f, test, dc=dc)
+
+    # 12/28 (2 TB on zinfandel), TS0528 on: how to get a rupture speed that rises gradually with sigma_n. The speed steps up where
+    # R = (mu_s - mu_k) sigma_n / D_c passes about 0.145-0.178 MPa/um. "path" is the measured friction, which changes with sigma_n.
+    def scan(why, fault, sigma, dc, mu=None, h=1.0, events=5):
+        nonlocal n
+        mu_s, mu_k = mu or friction_at(sigma)
+        runs.append(dict(run=f"TS{n:04d}", why=why, fault=fault, sigma_n=sigma, mu_s=mu_s, mu_k=mu_k, dc_um=dc, damping=DAMPING, h=h, events=events))
+        n += 1
+    t0242 = friction(*TESTS["T0242"][1:])
+    # 1. measured friction, finer sigma_n, four D_c: does the place where the front speeds up move along the fault with sigma_n?
+    for dc, full, short in ((9.3, (2.0, 3.5, 4.2, 5.5, 6.2), (2.0, 3.5, 4.2, 5.5, 6.2)),
+                            (6.5, (2.0, 2.78, 3.5, 4.2, 5.5, 6.2, 8.0), (2.78, 3.5, 4.2, 5.5, 8.0)),
+                            (5.0, (2.0, 3.5, 4.2, 5.5, 8.0), (2.78, 3.5, 4.2, 4.86)),
+                            (12.0, (4.86, 5.5, 6.2, 8.0), (8.0,))):
+        for f, sigmas in (("full", full), ("short", short)):
+            for s in sigmas:
+                scan("sigma_n scan; measured friction", f, s, dc)
+    # 2. the same friction at every sigma_n (T0242): sigma_n alone
+    for dc, f, sigmas in ((9.3, "full", (5.0, 7.5)), (9.3, "short", (5.0,)), (6.5, "full", (2.0, 3.0, 4.0, 5.0)), (6.5, "short", (3.0, 4.0, 5.0))):
+        for s in sigmas:
+            scan("sigma_n scan; friction of T0242", f, s, dc, mu=t0242)
+    # 3. D_c = 9.3 um x sqrt(sigma_n / 6.94), 9.3 um being the T0242 value: R rises more slowly with sigma_n than at a fixed D_c;
+    #    then closer sigma_n across the step at a fixed D_c
+    for f in ("full", "short"):
+        for s in (2.78, 4.2, 4.86, 5.5, 6.2, 8.0):
+            scan("D_c grows as the root of sigma_n; measured friction", f, s, round(DC * (s / 6.94) ** 0.5, 1))
+    for dc, f, sigmas in ((9.3, "full", (5.2, 5.8, 6.5)), (6.5, "full", (3.9, 4.5, 5.2)), (5.0, "full", (3.9,)), (9.3, "short", (5.8,)), (6.5, "short", (4.5,))):
+        for s in sigmas:
+            scan("sigma_n scan; measured friction", f, s, dc)
+    # 4. D_c grows with sigma_n, so R rises slowly through the step instead of crossing it at once
+    #    (3.5 and 4.86 MPa are the 5.0 and 6.5 um runs above)
+    for s, R in ((2.78, 0.13), (4.2, 0.15), (5.5, 0.17), (6.2, 0.18), (6.94, 0.19), (8.0, 0.21)):
+        k = friction_at(s); scan("D_c grows with sigma_n; measured friction", "full", s, round((k[0] - k[1]) * s / R, 1))
+    # 5. 0.5 mm, eight events, last in the queue
+    for s in (4.86, 2.78):                              # 6.94 MPa is TS0506-0507
+        for f in ("full", "short"):
+            scan("0.5 mm; measured friction", f, s, DC, h=0.5, events=8)
+    scan("0.5 mm; measured friction", "full", 8.0, DC, h=0.5, events=8)
     return runs
 
 
